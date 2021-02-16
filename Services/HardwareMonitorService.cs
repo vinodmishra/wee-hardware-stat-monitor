@@ -142,6 +142,14 @@ namespace WeeHardwareStatServer.Services
                                 result.CpuFanSpeedLoad =
                                     cpuFan.ToString(CultureInfo.InvariantCulture);
                                 break;
+                            case ("Upload Speed", SensorType.Throughput, HardwareType.Network)
+                                when hardware.Name == "Ethernet":
+                                result.EthernetUploadSpeed = GetNetworkSpeed(sensor.Value.Value);
+                                break;
+                            case ("Download Speed", SensorType.Throughput, HardwareType.Network)
+                                when hardware.Name == "Ethernet":
+                                result.EthernetUploadSpeed = GetNetworkSpeed(sensor.Value.Value);
+                                break;
                         }
                     }
                 }
@@ -154,6 +162,24 @@ namespace WeeHardwareStatServer.Services
                                             .ToString(CultureInfo.InvariantCulture);
 
             return result;
+        }
+
+        private static string GetNetworkSpeed(float sensorValue)
+        {
+            var decimalValue = Math.Round((decimal)sensorValue, 0) * 8;
+            switch (decimalValue)
+            {
+                case > 524288:
+                    decimalValue = Math.Round(decimalValue / 1048576, 1);
+                    return  decimalValue.ToString(CultureInfo.InvariantCulture) +
+                            "Mb/s";
+                case > 512:
+                    decimalValue = Math.Round(decimalValue / 1024, 1);
+                    return  decimalValue.ToString(CultureInfo.InvariantCulture) +
+                            "Kb/s";
+                default:
+                    return decimalValue.ToString(CultureInfo.InvariantCulture) + "b/s";
+            }
         }
     }
 }

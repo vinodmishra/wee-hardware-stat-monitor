@@ -36,6 +36,8 @@ namespace WeeHardwareStatServer
         private static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
                 .UseWindowsService()
+                .ConfigureAppConfiguration(
+                    (_, configApp) => configApp.AddCommandLine(args))
                 .ConfigureServices(
                     (hostContext, services) => ConfigureServices(
                         hostContext.Configuration,

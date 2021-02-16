@@ -5,9 +5,11 @@ A tiny server that uses LibreHardwareMonitor to send data to a serial port (for 
 This project is licensed under GPL v2.
 LibreHardwareMonitory library is licensed under Mozilla Public License 2.0.
 
-This application supports Json as well as string output to a configured serial port in appsettings file. 
+This application supports sends hardware stats in a string output to a configured serial port in appsettings file. 
+The string format can be changed from the default of Key1:Value1#Key2:Value2#|
+to any custom format by changing appsettings file. 
 
-Following fields are supported in the string format as well json.
+Following fields are supported for custom format
 - CpuName
 - CpuTemperature
 - CpuLoad
@@ -28,6 +30,8 @@ Following fields are supported in the string format as well json.
 - RamLoad
 - RamUsed
 - RamAvailable
+- EthernetUploadSpeed
+- EthernetDownloadSpeed
 
 ## Installation
 This is a simple console application and has built in support to be run as a Windows Service as well which would be the easiest way to get it working.
@@ -36,7 +40,8 @@ Please make sure you have the latest .net 5 runtime installed https://dotnet.mic
 
 Please change settings to fit your use case in appsetttings.json
 
-Run 'InstallService.bat' as an administrator
+Run 'InstallService.bat' as an administrator.
+
 
 ## Uninstallation
 Run "DeleteService.bat" as an administrator
@@ -49,7 +54,7 @@ Run "DeleteService.bat" as an administrator
 This was primarily written to use LibreHardwareMonitor to output stats to a serial port for use with Gnat Stats written by Rupert Hirst and Colin Conway.
 https://hackaday.io/project/19018-gnat-stats-tiny-oled-pc-performance-monitor
 
-However, the windows application that comes with it uses .net framework along with a very outdated version of OpenHardwareMonitor.
+However, the windows application that comes with it uses .net framework along with  OpenHardwareMonitor which was forked by LibreHardwareMonitor.
 
 I decided to write a completely new version using LibreHardwareMonitor and .Net 5.
 

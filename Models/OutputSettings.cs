@@ -20,8 +20,8 @@ namespace WeeHardwareStatServer.Models
 {
     public class OutputSettings
     {
-        public OutputFormat Format { get; set; }
-        public string StringFormat { get; set; }
+        public bool CustomOutput { get; set; }
+        public string CustomOutputFormat { get; set; }
         public int OutputInterval { get; set; }
     }
 }

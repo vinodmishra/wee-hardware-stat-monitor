@@ -53,9 +53,9 @@ namespace WeeHardwareStatServer
             {
                 _logger.LogInformation("Sending data at: {time}", DateTimeOffset.Now);
                 var stats = _hardwareMonitorService.GetStats();
-                var data = _outputSettings.Format == OutputFormat.Json
-                    ? JsonSerializer.Serialize(stats)
-                    : _outputSettings.StringFormat.Interpolate(stats, "0");
+                var data = _outputSettings.CustomOutput
+                    ? _outputSettings.CustomOutputFormat.FormatCustomOutput(stats, "0")
+                    : stats.FormatOutput();
                 _serialPortService.SendData(data);
                 Thread.Sleep(_outputSettings.OutputInterval);
             }

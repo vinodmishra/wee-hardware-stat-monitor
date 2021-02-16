@@ -16,15 +16,19 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 using System.Text.RegularExpressions;
+using WeeHardwareStatServer.Models;
 
 namespace WeeHardwareStatServer.Extensions
 {
-    public static class StringExtensions
+    public static class HardwareInfoExtensions
     {
-        public static string Interpolate(
+        public static string FormatCustomOutput(
             this string self,
-            object interpolationContext,
+            HardwareInfo hardwareInfo,
             string nullValueReplacement = "")
         {
             var placeholders = Regex.Matches(self, @"\{(.*?)\}");
@@ -32,13 +36,29 @@ namespace WeeHardwareStatServer.Extensions
             {
                 var placeholderValue = placeholder.Value;
                 var placeholderPropertyName = placeholderValue.Replace("{", "").Replace("}", "");
-                var property = interpolationContext.GetType().GetProperty(placeholderPropertyName);
-                var value = property?.GetValue(interpolationContext)?.ToString() ??
+                var property = hardwareInfo.GetType().GetProperty(placeholderPropertyName);
+                var value = property?.GetValue(hardwareInfo)?.ToString() ??
                             nullValueReplacement;
                 self = self.Replace(placeholderValue, value);
             }
 
             return self;
+        }
+
+        public static string FormatOutput(this HardwareInfo hardwareInfo)
+        {
+            var result = new List<string>();
+            foreach (var prop in hardwareInfo.GetType().GetProperties())
+            {
+                var keyName = Attribute.IsDefined(prop, typeof(DescriptionAttribute))
+                    ? (Attribute.GetCustomAttribute(prop, typeof(DescriptionAttribute)) as
+                        DescriptionAttribute)?.Description
+                    : prop.Name;
+                var value = prop.GetValue(hardwareInfo)?.ToString();
+                result.Add($"{keyName}:{value}");
+            }
+
+            return $"{string.Join('#', result)}#|";
         }
     }
 }
