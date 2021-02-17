@@ -148,7 +148,7 @@ namespace WeeHardwareStatServer.Services
                                 break;
                             case ("Download Speed", SensorType.Throughput, HardwareType.Network)
                                 when hardware.Name == "Ethernet":
-                                result.EthernetUploadSpeed = GetNetworkSpeed(sensor.Value.Value);
+                                result.EthernetDownloadSpeed = GetNetworkSpeed(sensor.Value.Value);
                                 break;
                         }
                     }
