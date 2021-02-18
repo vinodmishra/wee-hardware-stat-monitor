@@ -18,6 +18,7 @@
 
 using System;
 using System.Globalization;
+using System.Linq;
 using LibreHardwareMonitor.Hardware;
 using WeeHardwareStatServer.Models;
 using WeeHardwareStatServer.Services.Interfaces;
@@ -44,6 +45,7 @@ namespace WeeHardwareStatServer.Services
             float cpuClock = 0;
             float cpuTemp = 0;
             var tempCount = 0;
+            string amdTemperature = string.Empty;
             foreach (var hardware in _computer.Hardware)
             {
                 hardware.Update();
@@ -56,6 +58,16 @@ namespace WeeHardwareStatServer.Services
                     case HardwareType.GpuNvidia:
                         result.GpuName = hardware.Name;
                         break;
+                    case HardwareType.Motherboard:
+                        var cpuTemperatureSensor = hardware.SubHardware.SelectMany(o => o.Sensors)
+                                                           .FirstOrDefault(
+                                                               s => s.Identifier.ToString() ==
+                                                                   "/lpc/nct6798d/temperature/1");
+                        if (cpuTemperatureSensor?.Value != null)
+                            amdTemperature = Math.Round(cpuTemperatureSensor.Value.Value, 0)
+                                                 .ToString(CultureInfo.InvariantCulture);
+                        break;
+
                 }
 
                 foreach (var sensor in hardware.Sensors)
@@ -160,7 +172,8 @@ namespace WeeHardwareStatServer.Services
             if (string.IsNullOrWhiteSpace(result.CpuTemperature))
                 result.CpuTemperature = Math.Round((cpuTemp / tempCount), 0)
                                             .ToString(CultureInfo.InvariantCulture);
-
+            if (!string.IsNullOrWhiteSpace(amdTemperature) && result.CpuName.Contains("AMD"))
+                result.CpuTemperature = amdTemperature;
             return result;
         }
 
