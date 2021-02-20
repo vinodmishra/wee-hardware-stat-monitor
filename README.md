@@ -47,7 +47,6 @@ Run 'InstallService.bat' as an administrator.
 Run "DeleteService.bat" as an administrator
 
 ## Future plan
-- Release the counterpart to this for Aruduino that uses Json to communicate rather than a string
 - Linux support 
 
 #  Note
