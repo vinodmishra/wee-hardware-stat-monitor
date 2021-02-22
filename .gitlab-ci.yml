@@ -7,7 +7,7 @@ stages:
 
 build:
   script:
-    - 'dotnet publish -c Release -o WeeHardwareStatServer'
+    - 'dotnet publish -r win-x64 -c Release -o WeeHardwareStatServer'
   stage: build
   artifacts:
     paths:
