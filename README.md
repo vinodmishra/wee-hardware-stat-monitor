@@ -15,9 +15,9 @@ Following can be configured
  - OutputSettings: Hardware stat source and output format can be configured in this node.
 	- EnableHWiNFO: Enables HWiNFO integration. More information about this is under its own section.
 	- OutputInterval: Output interval in milliseconds.
-	- CustomOutput: (true/false) Disable the standard string output and choose another formatted output
-	- CustomOutputFormat: As explained above this can be any string with the fields mentioend below in {} to output stats in a custom format
-	- HWiNFOStats: Settings for the HWiNFO stats that need to be overriden 
+	- CustomOutput: (true/false) Disable the standard string output and choose another formatted output.
+	- CustomOutputFormat: As explained above this can be any string with the fields mentioend below in {} to output stats in a custom format.
+	- HWiNFOStats: Settings for the HWiNFO stats that need to be overriden .
 
 ### Output format
 The default output format is of Key1:Value1#Key2:Value2#|
@@ -48,12 +48,14 @@ This can be changed to any custom format and supports the following fields
 - EthernetDownloadSpeed
 
 ### HWiNFO
-To enable HWiNFO, please install from https://www.hwinfo.com/ and make sure you install the driver from "Driver Management" tab in its settings.
-Also enable "Auto Start" and "Shared Memory Support" in "General / User Interface" section
+To enable HWiNFO:
+- Please install from https://www.hwinfo.com/ and make sure you install the driver from "Driver Management" tab in its settings.
+- Enable "Auto Start" and "Shared Memory Support" in "General / User Interface" section.
+
 Please note that you only need the sensors part of HWiNFO for this. 
 
 Once this is done you can set "EnableHWInfo" to true in app settings and define a section called "HWiNFOStats" as shown below
-```
+```json
 "HWiNFOStats": [
       {
         "StatName": "CpuTemperature",
@@ -62,9 +64,9 @@ Once this is done you can set "EnableHWInfo" to true in app settings and define 
       }
     ]
 ```
-StatName is the field you want to override from the above or a new key you want to add in your output that is not a standard field
-SensorName is the the name of the overall sensor you can get form HWiNFO sensor screen.
-ReadingName is the exact name of the reading you want to ouptput.
+- StatName is the field you want to override from the above or a new key you want to add in your output that is not a standard field.
+- SensorName is the the name of the overall sensor you can get form HWiNFO sensor screen.
+- ReadingName is the exact name of the reading you want to ouptput.
 
 ## Installation
 This is a simple console application and has built in support to be run as a Windows Service as well which would be the easiest way to get it working.
@@ -77,7 +79,7 @@ Run 'InstallService.bat' as an administrator.
 
 
 ## Uninstallation
-Run "DeleteService.bat" as an administrator
+Run "DeleteService.bat" as an administrator.
 
 
 #  Note
