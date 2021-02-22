@@ -25,12 +25,12 @@ using WeeHardwareStatServer.Services.Interfaces;
 
 namespace WeeHardwareStatServer.Services
 {
-    public class HardwareMonitorService : IHardwareMonitorService
+    public class LibreHardwareMonitorService : IHardwareMonitorService
     {
         private readonly IComputer _computer;
         private readonly IVisitor _visitor;
 
-        public HardwareMonitorService(
+        public LibreHardwareMonitorService(
             IComputer computer,
             IVisitor visitor)
         {
@@ -43,9 +43,10 @@ namespace WeeHardwareStatServer.Services
             _computer.Accept(_visitor);
             var result = new HardwareInfo();
             float cpuClock = 0;
-            float cpuTemp = 0;
+            float cpuTemperature = 0;
             var tempCount = 0;
-            string amdTemperature = string.Empty;
+            float amdTemperature = 0;
+            var amdTempCount = 0;
             foreach (var hardware in _computer.Hardware)
             {
                 hardware.Update();
@@ -58,16 +59,6 @@ namespace WeeHardwareStatServer.Services
                     case HardwareType.GpuNvidia:
                         result.GpuName = hardware.Name;
                         break;
-                    case HardwareType.Motherboard:
-                        var cpuTemperatureSensor = hardware.SubHardware.SelectMany(o => o.Sensors)
-                                                           .FirstOrDefault(
-                                                               s => s.Identifier.ToString() ==
-                                                                   "/lpc/nct6798d/temperature/1");
-                        if (cpuTemperatureSensor?.Value != null)
-                            amdTemperature = Math.Round(cpuTemperatureSensor.Value.Value, 0)
-                                                 .ToString(CultureInfo.InvariantCulture);
-                        break;
-
                 }
 
                 foreach (var sensor in hardware.Sensors)
@@ -100,8 +91,13 @@ namespace WeeHardwareStatServer.Services
                                 break;
                             case (_, SensorType.Temperature, HardwareType.Cpu)
                                 when sensor.Name.Contains("Core"):
-                                cpuTemp += sensor.Value.Value;
+                                cpuTemperature += sensor.Value.Value;
                                 tempCount++;
+                                break;
+                            case (_, SensorType.Temperature, HardwareType.Cpu)
+                                when sensor.Name.Contains("CCD"):
+                                amdTemperature += sensor.Value.Value;
+                                amdTempCount++;
                                 break;
                             case ("CPU Total", SensorType.Load, HardwareType.Cpu):
                                 result.CpuLoad = value;
@@ -167,13 +163,17 @@ namespace WeeHardwareStatServer.Services
                 }
             }
 
-            result.CpuClock = Math.Round(cpuClock,0).ToString(CultureInfo.InvariantCulture);
+            result.CpuClock = Math.Round(cpuClock, 0).ToString(CultureInfo.InvariantCulture);
 
             if (string.IsNullOrWhiteSpace(result.CpuTemperature))
-                result.CpuTemperature = Math.Round((cpuTemp / tempCount), 0)
+                result.CpuTemperature = Math.Round((cpuTemperature / tempCount), 0)
                                             .ToString(CultureInfo.InvariantCulture);
-            if (!string.IsNullOrWhiteSpace(amdTemperature) && result.CpuName.Contains("AMD"))
-                result.CpuTemperature = amdTemperature;
+            if (amdTempCount > 0 && result.CpuName.Contains("AMD"))
+                result.CpuTemperature = Math.Round(
+                                                (amdTemperature + cpuTemperature) /
+                                                (amdTempCount + tempCount),
+                                                0)
+                                            .ToString(CultureInfo.InvariantCulture);
             return result;
         }
 
@@ -184,12 +184,12 @@ namespace WeeHardwareStatServer.Services
             {
                 case > 524288:
                     decimalValue = Math.Round(decimalValue / 1048576, 1);
-                    return  decimalValue.ToString(CultureInfo.InvariantCulture) +
-                            "Mb/s";
+                    return decimalValue.ToString(CultureInfo.InvariantCulture) +
+                           "Mb/s";
                 case > 512:
                     decimalValue = Math.Round(decimalValue / 1024, 1);
-                    return  decimalValue.ToString(CultureInfo.InvariantCulture) +
-                            "Kb/s";
+                    return decimalValue.ToString(CultureInfo.InvariantCulture) +
+                           "Kb/s";
                 default:
                     return decimalValue.ToString(CultureInfo.InvariantCulture) + "b/s";
             }

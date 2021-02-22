@@ -16,12 +16,16 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using System.Collections.Generic;
+
 namespace WeeHardwareStatServer.Models
 {
     public class OutputSettings
     {
+        public bool EnableHWiNFO { get; set; }
         public bool CustomOutput { get; set; }
         public string CustomOutputFormat { get; set; }
         public int OutputInterval { get; set; }
+        public List<HWiNFOStat> HWiNFOStats { get; set; }
     }
 }

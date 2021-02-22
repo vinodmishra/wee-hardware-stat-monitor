@@ -29,19 +29,22 @@ namespace WeeHardwareStatServer
 {
     public class Worker : BackgroundService
     {
-        private readonly OutputSettings _outputSettings;
         private readonly IHardwareMonitorService _hardwareMonitorService;
+        private readonly IHWiNFOHardwareMonitorService _hWiNFOHardwareMonitorService;
+        private readonly OutputSettings _outputSettings;
         private readonly ISerialPortService _serialPortService;
         private readonly ILogger<Worker> _logger;
 
         public Worker(
-            OutputSettings outputSettings,
             IHardwareMonitorService hardwareMonitorService,
+            IHWiNFOHardwareMonitorService hWiNfoHardwareMonitorService,
+            OutputSettings outputSettings,
             ISerialPortService serialPortService,
             ILogger<Worker> logger)
         {
             _outputSettings = outputSettings;
             _hardwareMonitorService = hardwareMonitorService;
+            _hWiNFOHardwareMonitorService = hWiNfoHardwareMonitorService;
             _serialPortService = serialPortService;
             _logger = logger;
         }
@@ -52,6 +55,13 @@ namespace WeeHardwareStatServer
             {
                 _logger.LogInformation("Sending data at: {time}", DateTimeOffset.Now);
                 var stats = _hardwareMonitorService.GetStats();
+                if (_outputSettings.EnableHWiNFO)
+                {
+                    stats = _hWiNFOHardwareMonitorService.AddHWiNFOStats(
+                        stats,
+                        _outputSettings.HWiNFOStats);
+                }
+
                 var data = _outputSettings.CustomOutput
                     ? _outputSettings.CustomOutputFormat.FormatCustomOutput(stats, "0")
                     : stats.FormatOutput();

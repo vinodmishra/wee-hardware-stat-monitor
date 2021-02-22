@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Linq;
 using System.Text.RegularExpressions;
 using WeeHardwareStatServer.Models;
 
@@ -53,10 +54,17 @@ namespace WeeHardwareStatServer.Extensions
                 var keyName = Attribute.IsDefined(prop, typeof(DescriptionAttribute))
                     ? (Attribute.GetCustomAttribute(prop, typeof(DescriptionAttribute)) as
                         DescriptionAttribute)?.Description
-                    : prop.Name;
-                var value = prop.GetValue(hardwareInfo)?.ToString();
-                result.Add($"{keyName}:{value}");
+                    : null;
+                if (!string.IsNullOrWhiteSpace(keyName))
+                {
+                    var value = prop.GetValue(hardwareInfo)?.ToString();
+                    result.Add($"{keyName}:{value}");
+                }
             }
+
+            result.AddRange(
+                hardwareInfo.HWiNFOStats.Select(
+                    stat => $"{stat.Key}:{stat.Value}"));
 
             return $"{string.Join('#', result)}#|";
         }

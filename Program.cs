@@ -23,6 +23,7 @@ using Microsoft.Extensions.Hosting;
 using WeeHardwareStatServer.Models;
 using WeeHardwareStatServer.Services;
 using WeeHardwareStatServer.Services.Interfaces;
+using HwInfoReader.AspNetCore;
 
 namespace WeeHardwareStatServer
 {
@@ -51,7 +52,8 @@ namespace WeeHardwareStatServer
             services.AddSingleton(GetConfigSection<OutputSettings>(configuration));
             services.AddSingleton(GetConfigSection<SerialPortSettings>(configuration));
             services.AddSingleton<IVisitor, UpdateVisitor>();
-            services.AddSingleton<IHardwareMonitorService, HardwareMonitorService>();
+            services.AddSingleton<IHardwareMonitorService, LibreHardwareMonitorService>();
+            services.AddSingleton<IHWiNFOHardwareMonitorService, HWiNFOHardwareMonitorService>();
             services.AddSingleton<ISerialPortService, SerialPortService>();
             var computer = new Computer
             {
@@ -60,11 +62,12 @@ namespace WeeHardwareStatServer
                 IsMemoryEnabled = true,
                 IsMotherboardEnabled = true,
                 IsControllerEnabled = true,
-                IsNetworkEnabled = true,
+                IsNetworkEnabled = true, 
                 IsStorageEnabled = true
             };
             computer.Open();
             services.AddSingleton<IComputer>(computer);
+            services.AddHwInfoReader();
         }
 
         private static T GetConfigSection<T>(IConfiguration configuration, string name = null)
