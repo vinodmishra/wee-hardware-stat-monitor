@@ -1,4 +1,3 @@
-image: "mcr.microsoft.com/dotnet/sdk:5.0"
 variables:
   SOLUTION_NAME: WeeHardwareStatServer
 
@@ -9,6 +8,8 @@ build:
   script:
     - 'dotnet publish -c Release -o WeeHardwareStatServer'
   stage: build
+  tags:
+    - windows   
   artifacts:
     paths:
       - WeeHardwareStatServer/
