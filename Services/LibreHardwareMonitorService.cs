@@ -57,7 +57,8 @@ namespace WeeHardwareStatServer.Services
                         break;
                     case HardwareType.GpuAmd:
                     case HardwareType.GpuNvidia:
-                        result.GpuName = hardware.Name;
+                        //LibreHardwareMonitor is broken and can output NVIDIA twice in the name so temporary fix for now
+                        result.GpuName = hardware.Name.Replace("NVIDIA NVIDIA", "NVIDIA");
                         break;
                 }
 
