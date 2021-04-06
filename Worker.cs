@@ -59,7 +59,8 @@ namespace WeeHardwareStatServer
                 {
                     stats = _hWiNFOHardwareMonitorService.AddHWiNFOStats(
                         stats,
-                        _outputSettings.HWiNFOStats);
+                        _outputSettings.HWiNFOStats,
+                        _outputSettings.HWiNFORegistryKey);
                 }
 
                 var data = _outputSettings.CustomOutput

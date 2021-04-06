@@ -23,7 +23,6 @@ using Microsoft.Extensions.Hosting;
 using WeeHardwareStatServer.Models;
 using WeeHardwareStatServer.Services;
 using WeeHardwareStatServer.Services.Interfaces;
-using HwInfoReader.AspNetCore;
 
 namespace WeeHardwareStatServer
 {
@@ -67,7 +66,6 @@ namespace WeeHardwareStatServer
             };
             computer.Open();
             services.AddSingleton<IComputer>(computer);
-            services.AddHwInfoReader();
         }
 
         private static T GetConfigSection<T>(IConfiguration configuration, string name = null)

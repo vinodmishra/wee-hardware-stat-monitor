@@ -21,7 +21,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using HwInfoReader.Abstractions;
+using Microsoft.Win32;
 using WeeHardwareStatServer.Models;
 using WeeHardwareStatServer.Services.Interfaces;
 
@@ -29,35 +29,47 @@ namespace WeeHardwareStatServer.Services
 {
     public class HWiNFOHardwareMonitorService : IHWiNFOHardwareMonitorService
     {
-        private readonly IHwInfoReader _hwInfoReader;
-
-        public HWiNFOHardwareMonitorService(IHwInfoReader hwInfoReader)
+        public HardwareInfo AddHWiNFOStats(
+            HardwareInfo stats,
+            List<HWiNFOStat> hWiNFOStats,
+            string registryKey)
         {
-            _hwInfoReader = hwInfoReader;
-        }
+            var readings = new Dictionary<(string, string), string>();
 
-        public HardwareInfo AddHWiNFOStats(HardwareInfo stats, List<HWiNFOStat> hWiNFOStats)
-        {
-            var sensors = _hwInfoReader.ReadSensors().ToList();
-            var readings = _hwInfoReader.ReadSensorReadings().ToList();
+            using (var key = Registry.CurrentUser.OpenSubKey(registryKey))
+            {
+                if (key == null)
+                    return stats;
 
-            if (!sensors.Any()) 
+                var indexes = key.GetValueNames().Where(k => k.Contains("Label"))
+                                 .Select(k => k.Replace("Label", ""));
+
+                foreach (var index in indexes)
+                {
+                    var label = key.GetValue("Label" + index)?.ToString();
+                    var sensor = key.GetValue("Sensor" + index)?.ToString();
+                    var value = key.GetValue("ValueRaw" + index)?.ToString();
+
+                    if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(sensor) ||
+                        string.IsNullOrWhiteSpace(value))
+                        continue;
+
+                    if (decimal.TryParse(value, out var decimalValue))
+                        value = decimal.Round(decimalValue).ToString(CultureInfo.InvariantCulture);
+
+                    readings.Add((label, sensor), value);
+                }
+            }
+
+            if (!readings.Any())
                 return stats;
 
             foreach (var hWiNFOStat in hWiNFOStats)
             {
-                var validReadings = readings.Where(
-                    r => r.szLabelOrig == hWiNFOStat.ReadingName);
-                foreach (var reading in validReadings)
+                if (readings.ContainsKey((hWiNFOStat.ReadingName, hWiNFOStat.SensorName)))
                 {
-                    if (reading.dwReadingID == default) 
-                        continue;
-
-                    var sensor = sensors.ElementAtOrDefault((int)reading.dwSensorIndex);
-
-                    if(sensor.dwSensorID != default && sensor.szSensorNameOrig == hWiNFOStat.SensorName)
-                        stats[hWiNFOStat.StatName] =
-                            reading.Value.ToString(CultureInfo.InvariantCulture);
+                    stats[hWiNFOStat.StatName] =
+                        readings[(hWiNFOStat.ReadingName, hWiNFOStat.SensorName)];
                 }
             }
 

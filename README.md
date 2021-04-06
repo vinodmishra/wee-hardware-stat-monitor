@@ -50,9 +50,10 @@ This can be changed to any custom format and supports the following fields
 ### HWiNFO
 To enable HWiNFO:
 - Please install from https://www.hwinfo.com/ and make sure you install the driver from "Driver Management" tab in its settings.
-- Enable "Auto Start" and "Shared Memory Support" in "General / User Interface" section.
-
-Please note that you only need the sensors part of HWiNFO for this. 
+- Enable "Auto Start" in "General / User Interface" section.
+- Please note that you only need the sensors part of HWiNFO for this. 
+- In Configure Sensors, goto "HWiNFO Gadget" and check "Enable reporting to Gadget" and "Report value in Gadget" for each reading
+  you want to support.
 
 Once this is done you can set "EnableHWInfo" to true in app settings and define a section called "HWiNFOStats" as shown below
 ```json

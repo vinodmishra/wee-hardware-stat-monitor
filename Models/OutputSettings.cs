@@ -26,6 +26,7 @@ namespace WeeHardwareStatServer.Models
         public bool CustomOutput { get; set; }
         public string CustomOutputFormat { get; set; }
         public int OutputInterval { get; set; }
+        public string HWiNFORegistryKey { get; set; }
         public List<HWiNFOStat> HWiNFOStats { get; set; }
     }
 }

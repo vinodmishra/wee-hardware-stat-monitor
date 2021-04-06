@@ -5,6 +5,9 @@ namespace WeeHardwareStatServer.Services.Interfaces
 {
     public interface IHWiNFOHardwareMonitorService
     {
-        HardwareInfo AddHWiNFOStats(HardwareInfo stats, List<HWiNFOStat> hWiNFOStats);
+        HardwareInfo AddHWiNFOStats(
+            HardwareInfo stats,
+            List<HWiNFOStat> hWiNFOStats,
+            string registryKey);
     }
 }
