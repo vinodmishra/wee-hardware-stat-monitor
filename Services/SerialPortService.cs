@@ -16,6 +16,8 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using Microsoft.Extensions.Logging;
+using System;
 using System.IO.Ports;
 using WeeHardwareStatServer.Models;
 using WeeHardwareStatServer.Services.Interfaces;
@@ -25,8 +27,9 @@ namespace WeeHardwareStatServer.Services
     public class SerialPortService : ISerialPortService
     {
         private readonly SerialPort _serialPort;
+        private readonly ILogger<SerialPortService> _logger;
 
-        public SerialPortService(SerialPortSettings serialPortSettings)
+        public SerialPortService(SerialPortSettings serialPortSettings, ILogger<SerialPortService> logger)
         {
             _serialPort = new SerialPort(
                 serialPortSettings.Port,
@@ -41,14 +44,21 @@ namespace WeeHardwareStatServer.Services
                 RtsEnable = serialPortSettings.RtsEnable
             };
             _serialPort.Open();
+            _logger = logger;
         }
 
         public void SendData(string data)
         {
+            try { 
             if (!_serialPort.IsOpen)
                 _serialPort.Open();
 
             _serialPort.WriteLine(data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogInformation(ex, "Unable to send data");
+            }
         }
     }
 }
