@@ -18,7 +18,6 @@
 
 using System;
 using System.Globalization;
-using System.Linq;
 using LibreHardwareMonitor.Hardware;
 using WeeHardwareStatServer.Models;
 using WeeHardwareStatServer.Services.Interfaces;

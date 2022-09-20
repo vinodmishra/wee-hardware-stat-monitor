@@ -18,9 +18,11 @@
 
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using WeeHardwareStatServer.Models;
 using WeeHardwareStatServer.Services.Interfaces;
@@ -66,6 +68,17 @@ namespace WeeHardwareStatServer.Services
 
             foreach (var hWiNFOStat in hWiNFOStats)
             {
+                if (hWiNFOStat.ReadingName.StartsWith("Regex:"))
+                {
+                    var pattern = hWiNFOStat.ReadingName.Replace("Regex:", "");
+
+                    var maxValue = readings.Where(r => Regex.IsMatch(r.Key.Item1, pattern)).ToList()
+                                           .Select(m => decimal.Parse(m.Value))
+                                           .ToList()
+                                           .Max();
+
+                    stats[hWiNFOStat.StatName] =Math.Round(maxValue, 0).ToString(CultureInfo.InvariantCulture);
+                }
                 if (readings.ContainsKey((hWiNFOStat.ReadingName, hWiNFOStat.SensorName)))
                 {
                     stats[hWiNFOStat.StatName] =
