@@ -65,7 +65,7 @@ namespace WeeHardwareStatServer
 
                 var data = _outputSettings.CustomOutput
                     ? _outputSettings.CustomOutputFormat.FormatCustomOutput(stats, "0")
-                    : stats.FormatOutput();
+                    : stats.FormatOutput("0");
                 _serialPortService.SendData(data);
                 Thread.Sleep(_outputSettings.OutputInterval);
             }

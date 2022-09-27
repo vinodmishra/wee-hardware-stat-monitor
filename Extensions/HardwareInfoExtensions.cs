@@ -46,7 +46,7 @@ namespace WeeHardwareStatServer.Extensions
             return self;
         }
 
-        public static string FormatOutput(this HardwareInfo hardwareInfo)
+        public static string FormatOutput(this HardwareInfo hardwareInfo, string nullValueReplacement)
         {
             var result = new List<string>();
             foreach (var prop in hardwareInfo.GetType().GetProperties())
@@ -61,11 +61,11 @@ namespace WeeHardwareStatServer.Extensions
                     result.Add($"{keyName}:{value}");
                 }
             }
-
+            
             result.AddRange(
                 hardwareInfo.HWiNFOStats.Select(
-                    stat => $"{stat.Key}:{stat.Value}"));
-
+                    stat => $"{stat.Key}:{stat.Value ?? nullValueReplacement}"));
+            
             return $"{string.Join('#', result)}#|";
         }
     }

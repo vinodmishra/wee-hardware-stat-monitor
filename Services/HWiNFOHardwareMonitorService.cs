@@ -18,7 +18,6 @@
 
 #endregion
 
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -46,7 +45,7 @@ namespace WeeHardwareStatServer.Services
                 var indexes = key.GetValueNames().Where(k => k.Contains("Label"))
                                  .Select(k => k.Replace("Label", ""));
 
-                foreach (var index in indexes)
+                foreach (var index in indexes) 
                 {
                     var label = key.GetValue("Label" + index)?.ToString();
                     var sensor = key.GetValue("Sensor" + index)?.ToString();
@@ -55,9 +54,6 @@ namespace WeeHardwareStatServer.Services
                     if (string.IsNullOrWhiteSpace(label) || string.IsNullOrWhiteSpace(sensor) ||
                         string.IsNullOrWhiteSpace(value))
                         continue;
-
-                    if (decimal.TryParse(value, out var decimalValue))
-                        value = decimal.Round(decimalValue).ToString(CultureInfo.InvariantCulture);
 
                     readings.Add((label, sensor), value);
                 }
@@ -72,17 +68,24 @@ namespace WeeHardwareStatServer.Services
                 {
                     var pattern = hWiNFOStat.ReadingName.Replace("Regex:", "");
 
-                    var maxValue = readings.Where(r => Regex.IsMatch(r.Key.Item1, pattern)).ToList()
-                                           .Select(m => decimal.Parse(m.Value))
+                    var maxValue = readings.Where(
+                                               r => Regex.IsMatch(r.Key.Item1, pattern) &&
+                                                    r.Key.Item2 == hWiNFOStat.SensorName).ToList()
+                                           .Select(m => m.Value)
                                            .ToList()
                                            .Max();
 
-                    stats[hWiNFOStat.StatName] =Math.Round(maxValue, 0).ToString(CultureInfo.InvariantCulture);
+                    if (decimal.TryParse(maxValue, out var decimalValue))
+                        maxValue = decimal.Round(decimalValue, hWiNFOStat.DecimalPlaces).ToString(CultureInfo.InvariantCulture);
+                    stats[hWiNFOStat.StatName] = maxValue;
                 }
+
                 if (readings.ContainsKey((hWiNFOStat.ReadingName, hWiNFOStat.SensorName)))
                 {
-                    stats[hWiNFOStat.StatName] =
-                        readings[(hWiNFOStat.ReadingName, hWiNFOStat.SensorName)];
+                    var reading = readings[(hWiNFOStat.ReadingName, hWiNFOStat.SensorName)];
+                    if (decimal.TryParse(reading, out var decimalValue))
+                        reading = decimal.Round(decimalValue, hWiNFOStat.DecimalPlaces).ToString(CultureInfo.InvariantCulture);
+                    stats[hWiNFOStat.StatName] = reading;
                 }
             }
 

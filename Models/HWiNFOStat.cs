@@ -25,5 +25,6 @@ namespace WeeHardwareStatServer.Models
         public string StatName { get; set; }
         public string SensorName { get; set; }
         public string ReadingName { get; set; }
+        public int DecimalPlaces { get; set; }
     }
 }
