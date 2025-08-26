@@ -62,7 +62,9 @@ namespace WeeHardwareStatServer
                 IsMotherboardEnabled = true,
                 IsControllerEnabled = true,
                 IsNetworkEnabled = true, 
-                IsStorageEnabled = true
+                IsStorageEnabled = true,
+                IsRing0Enabled = true
+
             };
             computer.Open();
             services.AddSingleton<IComputer>(computer);

@@ -16,12 +16,14 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using System.Collections.Generic;
 using WeeHardwareStatServer.Models;
 
 namespace WeeHardwareStatServer.Services.Interfaces
 {
     public interface IHardwareMonitorService
     {
-        HardwareInfo GetStats();
+        HardwareInfo GetStats(List<LibreHardwareMonitorStat> stats);
+        void PrintSensors();
     }
 }

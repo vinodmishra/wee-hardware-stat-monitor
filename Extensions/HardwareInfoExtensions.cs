@@ -37,9 +37,7 @@ namespace WeeHardwareStatServer.Extensions
             {
                 var placeholderValue = placeholder.Value;
                 var placeholderPropertyName = placeholderValue.Replace("{", "").Replace("}", "");
-                var property = hardwareInfo.GetType().GetProperty(placeholderPropertyName);
-                var value = property?.GetValue(hardwareInfo)?.ToString() ??
-                            nullValueReplacement;
+                var value = hardwareInfo[placeholderPropertyName].ToString() ?? nullValueReplacement;
                 self = self.Replace(placeholderValue, value);
             }
 
@@ -63,7 +61,7 @@ namespace WeeHardwareStatServer.Extensions
             }
             
             result.AddRange(
-                hardwareInfo.HWiNFOStats.Select(
+                hardwareInfo.Stats.Select(
                     stat => $"{stat.Key}:{stat.Value ?? nullValueReplacement}"));
             
             return $"{string.Join('#', result)}#|";

@@ -13,40 +13,66 @@ All the settings live in appsettings.json
 Following can be configured
  - SerialPortSettings: All the settings for serial port for Arduino live under this node.
  - OutputSettings: Hardware stat source and output format can be configured in this node.
-	- EnableHWiNFO: Enables HWiNFO integration. More information about this is under its own section.
+	- EnableHWiNFO: Enables HWiNFO integration.
 	- OutputInterval: Output interval in milliseconds.
 	- CustomOutput: (true/false) Disable the standard string output and choose another formatted output.
 	- CustomOutputFormat: As explained above this can be any string with the fields mentioend below in {} to output stats in a custom format.
-	- HWiNFOStats: Settings for the HWiNFO stats that need to be overriden .
+	- LibreHardwareMonitorStats: Settings for the LibreHardwareMonitorStats stats.
+	- HWiNFOStats: Settings for the HWiNFO stats.
 
 ### Output format
 The default output format is of Key1:Value1#Key2:Value2#|
-Key values can be found in Description attribute of HardwareInfo.cs.
+Key values are definite in appSettings.json in LIbre
 
 This can be changed to any custom format and supports the following fields
 - CpuName
-- CpuTemperature
-- CpuLoad
-- CpuFanSpeedLoad
-- CpuClock
 - GpuName
-- GpuTemperature
-- GpuLoad
-- GpuCoreClock
-- GpuMemoryClock
-- GpuShaderClock
-- GpuMemoryTotal
-- GpuFanSpeedLoad
-- GpuFanSpeedRpm
-- GpuMemoryLoad
-- GpuPower
-- GpuMemoryUsed
-- RamLoad
-- RamUsed
-- RamAvailable
-- EthernetUploadSpeed
-- EthernetDownloadSpeed
+- All fields defined in LibreHardwareMonitorStats or HWiNFOStats section in appsettings.json
 
+- ### Built in sensors
+To use stats from built in LibreHardwareMonitor please do the following
+- Run the application once as administrator and check the console output to see what sensors are supported.
+- Note the sensor ids for the sensors you want to use. 
+
+Once this is done  define a section called "LibreHardwareMonitorStats" as shown below.
+```json
+"LibreHardwareMonitorStats": [
+      {
+        "StatName": "CpuTemperature",
+        "SensorId": "/amdcpu/0/temperature/2",
+        "DecimalPlaces": 1
+      }
+    ]
+```
+If you want to use multiple sensor values to calculate a value you can use the following format
+```json
+"LibreHardwareMonitorStats": [
+      {
+        "StatName": "CpuClock",
+        "SensorIds": [
+          "/amdcpu/0/clock/20",
+          "/amdcpu/0/clock/21",
+          "/amdcpu/0/clock/22",
+          "/amdcpu/0/clock/23",
+          "/amdcpu/0/clock/24",
+          "/amdcpu/0/clock/25",
+          "/amdcpu/0/clock/26",
+          "/amdcpu/0/clock/27",
+          "/amdcpu/0/clock/28",
+          "/amdcpu/0/clock/29",
+          "/amdcpu/0/clock/30",
+          "/amdcpu/0/clock/31"
+        ],
+        "Function": "Max",
+        "DecimalPlaces": 0
+      },
+    ]
+```
+- StatName is the field you want to add in your output.
+- SensorId is the the id of the senor you get from step 2
+- ReadingName is the exact name of the reading you want to ouptput.
+
+- 
 ### HWiNFO
 To enable HWiNFO:
 - Please install from https://www.hwinfo.com/ and make sure you install the driver from "Driver Management" tab in its settings.
@@ -65,7 +91,7 @@ Once this is done you can set "EnableHWInfo" to true in app settings and define 
       }
     ]
 ```
-- StatName is the field you want to override from the above or a new key you want to add in your output that is not a standard field.
+- StatName is the field you want to add in your output.
 - SensorName is the the name of the overall sensor you can get form HWiNFO sensor screen.
 - ReadingName is the exact name of the reading you want to ouptput.
 

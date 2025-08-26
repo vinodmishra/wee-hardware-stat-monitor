@@ -25,76 +25,17 @@ namespace WeeHardwareStatServer.Models
     {
         public HardwareInfo()
         {
-            HWiNFOStats = new Dictionary<string, string>();
+            Stats = new Dictionary<string, string>();
         }
 
         [Description("CN")]
         public string CpuName { get; set; }
 
-        [Description("CT")]
-        public string CpuTemperature { get; set; }
 
-        [Description("CL")]
-        public string CpuLoad { get; set; }
-
-        [Description("CF")]
-        public string CpuFanSpeedLoad { get; set; }
-
-        [Description("CC")]
-        public string CpuClock { get; set; }
-
-        [Description("GN")]
+        [Description("GN")] 
         public string GpuName { get; set; }
 
-        [Description("GT")]
-        public string GpuTemperature { get; set; }
-
-        [Description("GL")]
-        public string GpuLoad { get; set; }
-
-        [Description("GCC")]
-        public string GpuCoreClock { get; set; }
-
-        [Description("GMC")]
-        public string GpuMemoryClock { get; set; }
-
-        [Description("GSC")]
-        public string GpuShaderClock { get; set; }
-
-        [Description("GMT")]
-        public string GpuMemoryTotal { get; set; }
-
-        [Description("GFSL")]
-        public string GpuFanSpeedLoad { get; set; }
-
-        [Description("GFSR")]
-        public string GpuFanSpeedRpm { get; set; }
-
-        [Description("GML")]
-        public string GpuMemoryLoad { get; set; }
-
-        [Description("GP")]
-        public string GpuPower { get; set; }
-
-        [Description("GMU")]
-        public string GpuMemoryUsed { get; set; }
-
-        [Description("RL")]
-        public string RamLoad { get; set; }
-
-        [Description("RU")]
-        public string RamUsed { get; set; }
-
-        [Description("RA")]
-        public string RamAvailable { get; set; }
-
-        [Description("EUS")]
-        public string EthernetUploadSpeed { get; set; }
-
-        [Description("EDS")]
-        public string EthernetDownloadSpeed { get; set; }
-
-        public Dictionary<string, string> HWiNFOStats { get; }
+        public Dictionary<string, string> Stats { get; }
 
         public object this[string propertyName]
         {
@@ -102,7 +43,10 @@ namespace WeeHardwareStatServer.Models
             {
                 var myType = typeof(HardwareInfo);
                 var myPropInfo = myType.GetProperty(propertyName);
-                return myPropInfo?.GetValue(this, null);
+                if (myPropInfo != null)
+                    return myPropInfo.GetValue(this, null);
+                else
+                    return Stats.ContainsKey(propertyName) ? Stats[propertyName] : null;
             }
             set
             {
@@ -111,7 +55,7 @@ namespace WeeHardwareStatServer.Models
                 if (myPropInfo != null)
                     myPropInfo.SetValue(this, value, null);
                 else
-                    HWiNFOStats[propertyName] = value.ToString();
+                    Stats[propertyName] = value.ToString();
             }
 
         }

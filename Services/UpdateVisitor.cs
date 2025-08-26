@@ -16,6 +16,7 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using System;
 using LibreHardwareMonitor.Hardware;
 
 namespace WeeHardwareStatServer.Services
@@ -31,7 +32,7 @@ namespace WeeHardwareStatServer.Services
             hardware.Update();
             foreach (var subHardware in hardware.SubHardware) subHardware.Accept(this);
         }
-        public void VisitSensor(ISensor sensor) { }
+        public void VisitSensor(ISensor sensor) { Console.WriteLine(sensor.Name); }
         public void VisitParameter(IParameter parameter) { }
     }
 }

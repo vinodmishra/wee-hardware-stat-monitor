@@ -17,6 +17,7 @@
 #endregion
 
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
@@ -47,14 +48,21 @@ namespace WeeHardwareStatServer
             _hWiNFOHardwareMonitorService = hWiNfoHardwareMonitorService;
             _serialPortService = serialPortService;
             _logger = logger;
+            _hardwareMonitorService.PrintSensors();
         }
 
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
+            if (!_outputSettings.LibreHardwareMonitorStats.Any() && !_outputSettings.HWiNFOStats.Any())
+            { 
+                _logger.LogCritical("Settings are not defined. Exiting");
+                return Task.CompletedTask;
+            }
+
             while (!stoppingToken.IsCancellationRequested)
             {
                 _logger.LogInformation("Sending data at: {time}", DateTimeOffset.Now);
-                var stats = _hardwareMonitorService.GetStats();
+                var stats = _hardwareMonitorService.GetStats(_outputSettings.LibreHardwareMonitorStats);
                 if (_outputSettings.EnableHWiNFO)
                 {
                     stats = _hWiNFOHardwareMonitorService.AddHWiNFOStats(
