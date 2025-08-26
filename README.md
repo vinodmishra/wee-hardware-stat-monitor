@@ -70,9 +70,10 @@ If you want to use multiple sensor values to calculate a value you can use the f
 ```
 - StatName is the field you want to add in your output.
 - SensorId is the the id of the senor you get from step 2
-- ReadingName is the exact name of the reading you want to ouptput.
+- SensorIds is list of sensor Ids from step 2 in case you want to apply a function to calculate the value from multiple sensors.
+- Function is the function you want to apply to sensors. Average, Max and Min are supported.
+- DecimalPlaces is the number of decimal places you want the number to be. Default is 0.
 
-- 
 ### HWiNFO
 To enable HWiNFO:
 - Please install from https://www.hwinfo.com/ and make sure you install the driver from "Driver Management" tab in its settings.
@@ -87,13 +88,15 @@ Once this is done you can set "EnableHWInfo" to true in app settings and define 
       {
         "StatName": "CpuTemperature",
         "SensorName": "ASUS ROG CROSSHAIR VIII DARK HERO (Nuvoton NCT6798D)",
-        "ReadingName": "CPU"
+        "ReadingName": "CPU",
+        "DecimalPlaces": 0
       }
     ]
 ```
 - StatName is the field you want to add in your output.
 - SensorName is the the name of the overall sensor you can get form HWiNFO sensor screen.
 - ReadingName is the exact name of the reading you want to ouptput.
+- DecimalPlaces is the number of decimal places you want the number to be. Default is 0.
 
 ## Installation
 This is a simple console application and has built in support to be run as a Windows Service as well which would be the easiest way to get it working.
