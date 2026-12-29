@@ -59,7 +59,9 @@ dotnet publish WeeHardwareStatMonitor.csproj -c Release -r win-x64 --self-contai
 "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
 ```
 
-The installer ends up in `bin\installer`. GitHub does the same for every push, and makes a release of every tag, such as `0.7`.
+The installer ends up in `bin\installer`.
+
+Every push to main does the same on GitHub and publishes the installer as a release. [GitVersion](https://gitversion.net/) chooses the version, which is the last one with its third number one higher. Put `+semver: minor` or `+semver: major` in a commit message to raise the second or first number instead.
 
 # Note
 This was primarily written to output stats to a serial port for use with Gnat Stats written by Rupert Hirst and Colin Conway.

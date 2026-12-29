@@ -1,0 +1,5 @@
+# Every push to main becomes a release, with the last number one higher.
+# For the middle or first number, put "+semver: minor" or "+semver: major" in a commit message.
+workflow: GitHubFlow/v1
+calculation:
+  next-version: 0.7.0

@@ -2,24 +2,35 @@ name: Build
 
 on:
   push:
-  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
 
+# One at a time, as the version depends on the release before it
+concurrency: build
+
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # GitVersion needs all commits and tags
+          fetch-depth: 0
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
+      - name: Choose the version
+        id: version
+        run: |
+          $version = dotnet tool execute GitVersion.Tool@7.0.2 --yes -- --show-variable MajorMinorPatch
+          if ($LASTEXITCODE) { exit 1 }
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Build the app
-        run: dotnet publish WeeHardwareStatMonitor.csproj -c Release -r win-x64 --self-contained -o bin/publish $env:VERSION
-        env:
-          # A release gets the version of its tag
-          VERSION: -p:Version=${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
+        run: dotnet publish WeeHardwareStatMonitor.csproj -c Release -r win-x64 --self-contained -o bin/publish -p:Version=${{ steps.version.outputs.version }}
       - name: Build the installer
         run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp installer.iss'
       - uses: actions/upload-artifact@v7
@@ -29,7 +40,6 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -38,7 +48,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: installer
-      - run: gh release create "$GITHUB_REF_NAME" *.exe --verify-tag --generate-notes
+      - run: gh release create "$VERSION" *.exe --target "$GITHUB_SHA" --generate-notes
         env:
+          VERSION: ${{ needs.build.outputs.version }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
