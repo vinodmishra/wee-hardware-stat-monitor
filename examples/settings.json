@@ -1,0 +1,53 @@
+{
+  "OutputSettings": {
+    "OutputInterval": 3000,
+    "CustomOutput": false,
+    "CustomOutputFormat": "C{CT}c {CL}%|G{GT}c {GL}%|R{RU}GB|RA{RA}|RL{RL}|GMT{GMT}|GMU{GMU}|GML{GML}|GFANL{GFSL}|GRPM{FSR}|GPWR{GP}|CPU:{CN}GPU:{GN}|GCC{GCC}|GMC{GMC}|CHC{CC}|ETD{EDS}|ETU{EUS}|",
+    "EnableMotherboardSensors": false,
+    "HWiNFORegistryKey": "SOFTWARE\\HWiNFO64\\VSB",
+    "Stats": [
+      { "Name": "CN", "Sources": [ "system:CpuName" ], "Function": "Label" },
+      { "Name": "GN", "Sources": [ "argus:GpuName/0/0", "lhm:/gpu-nvidia/0" ], "Function": "Label" },
+      { "Name": "CT", "Sources": [ "argus:CpuTemperature/0/*", "lhm:/amdcpu/0/temperature/2" ], "Function": "Max" },
+      { "Name": "CC", "Sources": [ "argus:CpuClock/0/*", "lhm:/amdcpu/0/clock/*" ], "Function": "Max" },
+      { "Name": "GT", "Sources": [ "argus:GpuTemperature/0/0", "lhm:/gpu-nvidia/0/temperature/0" ] },
+      { "Name": "GL", "Sources": [ "argus:GpuLoad/0/0", "lhm:/gpu-nvidia/0/load/0" ] },
+      { "Name": "GCC", "Sources": [ "argus:GpuCoreClk/0/0", "lhm:/gpu-nvidia/0/clock/0" ] },
+      { "Name": "GMC", "Sources": [ "lhm:/gpu-nvidia/0/clock/4" ] },
+      { "Name": "GMT", "Sources": [ "lhm:/gpu-nvidia/0/smalldata/2" ], "DecimalPlaces": 1 },
+      { "Name": "CL", "Sources": [ "argus:CpuLoad/0/0", "lhm:/amdcpu/0/load/0" ] },
+      { "Name": "RL", "Sources": [ "argus:RamUsage/0/0", "lhm:/ram/load/0" ] },
+      { "Name": "GML", "Sources": [ "argus:GpuMemoryUsedPercent/0/0", "lhm:/gpu-nvidia/0/load/3#GPU Memory" ] },
+      { "Name": "GMU", "Sources": [ "argus:GpuMemoryUsedMb/0/0", "lhm:/gpu-nvidia/0/smalldata/1" ] },
+      { "Name": "FSR", "Sources": [ "argus:GpuFanSpeedRpm/0/0", "lhm:/gpu-nvidia/0/fan/1" ] },
+      { "Name": "GFSL", "Sources": [ "argus:GpuFanSpeedPercent/0/0", "lhm:/gpu-nvidia/0/control/1" ] },
+      { "Name": "GP", "Sources": [ "argus:GpuPower/0/0", "lhm:/gpu-nvidia/0/power/0" ] },
+      { "Name": "EDS", "Sources": [ "lhm:/nic/*/throughput/8" ], "Function": "Max" },
+      { "Name": "EUS", "Sources": [ "lhm:/nic/*/throughput/7" ], "Function": "Max" },
+      { "Name": "RA", "Sources": [ "lhm:/ram/data/1" ] },
+      { "Name": "RU", "Sources": [ "lhm:/ram/data/0" ], "DecimalPlaces": 1 },
+      { "Name": "WOT", "Sources": [ "argus:Temperature/1/0" ] },
+      { "Name": "VRMT", "Sources": [ "argus:Temperature/4/0" ] },
+      { "Name": "MBT", "Sources": [ "argus:Temperature/0/0" ] },
+      { "Name": "WP", "Sources": [ "argus:FanSpeedRpm/3/0" ] },
+      { "Name": "FO", "Sources": [ "argus:FanSpeedRpm/1/0" ] },
+      { "Name": "FI", "Sources": [ "argus:FanSpeedRpm/2/0" ] },
+      { "Name": "FR", "Sources": [ "argus:FanSpeedRpm/0/0" ] },
+      { "Name": "OSDT", "Sources": [ "argus:DiskTemperature/1/0", "lhm:/nvme/1/temperature/0" ] },
+      { "Name": "CP", "Sources": [ "argus:CpuPower/0/0", "lhm:/amdcpu/0/power/0" ] },
+      { "Name": "RT1", "Sources": [ "lhm:/memory/dimm/2/temperature/*" ] },
+      { "Name": "RT2", "Sources": [ "lhm:/memory/dimm/3/temperature/*" ] }
+    ]
+  },
+  "SerialPortSettings": {
+    "Port": "COM3",
+    "BaudRate": 9600,
+    "Parity": "None",
+    "DataBits": 8,
+    "StopBits": "One",
+    "ReadTimeout": 500,
+    "WriteTimeout": 500,
+    "DtrEnable": true,
+    "RtsEnable": true
+  }
+}

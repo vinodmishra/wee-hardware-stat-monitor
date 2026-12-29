@@ -1,5 +1,5 @@
 #region License
-// Wee Hardware Stat Server
+// Wee Hardware Stat Monitor
 // Copyright (C) 2021 Vinod Mishra and contributors
 // 
 // This program is free software; you can redistribute it and/or
@@ -18,16 +18,29 @@
 
 using System.Collections.Generic;
 
-namespace WeeHardwareStatServer.Models
+namespace WeeHardwareStatMonitor.Models;
+
+public class OutputSettings
 {
-    public class OutputSettings
-    {
-        public bool EnableHWiNFO { get; set; }
-        public bool CustomOutput { get; set; }
-        public string CustomOutputFormat { get; set; }
-        public int OutputInterval { get; set; }
-        public List<LibreHardwareMonitorStat> LibreHardwareMonitorStats { get; set; }
-        public string HWiNFORegistryKey { get; set; }
-        public List<HWiNFOStat> HWiNFOStats { get; set; }
-    }
+    public const int MinimumInterval = 250;
+
+    /// <summary>Time between updates in milliseconds.</summary>
+    public int OutputInterval { get; set; } = 3000;
+
+    public bool CustomOutput { get; set; }
+    public string CustomOutputFormat { get; set; } = "";
+
+    /// <summary>
+    /// Lets LibreHardwareMonitor read the motherboard's Super I/O chips. Off by default: polling the ITE (IT87xx)
+    /// chips on Gigabyte boards can make their sensors stop responding, especially next to another monitoring tool.
+    /// </summary>
+    public bool EnableMotherboardSensors { get; set; }
+
+    public string HWiNFORegistryKey { get; set; } = @"SOFTWARE\HWiNFO64\VSB";
+
+    /// <summary>
+    /// Which sensors to use for what the display needs. Can have more than the current display asks for, as another one
+    /// may need it. A display that doesn't tell what it needs gets all of them.
+    /// </summary>
+    public List<StatSettings> Stats { get; set; } = [];
 }

@@ -1,5 +1,5 @@
 #region License
-// Wee Hardware Stat Server
+// Wee Hardware Stat Monitor
 // Copyright (C) 2021 Vinod Mishra and contributors
 // 
 // This program is free software; you can redistribute it and/or
@@ -18,19 +18,17 @@
 
 using System.IO.Ports;
 
-namespace WeeHardwareStatServer.Models
-{
-    public class SerialPortSettings
-    {
-        public string Port { get; set; }
-        public int BaudRate { get; set; }
-        public Parity Parity { get; set; }
-        public int DataBits { get; set; }
-        public StopBits StopBits { get; set; }
-        public int ReadTimeout { get; set; }
-        public int WriteTimeout { get; set; }
-        public bool DtrEnable { get; set; }
-        public bool RtsEnable { get; set; }
+namespace WeeHardwareStatMonitor.Models;
 
-    }
+public record SerialPortSettings
+{
+    public string Port { get; set; } = "";
+    public int BaudRate { get; set; } = 9600;
+    public Parity Parity { get; set; } = Parity.None;
+    public int DataBits { get; set; } = 8;
+    public StopBits StopBits { get; set; } = StopBits.One;
+    public int ReadTimeout { get; set; } = 500;
+    public int WriteTimeout { get; set; } = 500;
+    public bool DtrEnable { get; set; } = true;
+    public bool RtsEnable { get; set; } = true;
 }

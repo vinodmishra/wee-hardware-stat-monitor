@@ -1,123 +1,63 @@
-# Wee Hardware Stat Server
+# Wee Hardware Stat Monitor
 
-A tiny server that uses LibreHardwareMonitor and HWInfo to send data to a serial port (for use with Arduino). Planning to add more features soon.
+A tiny Windows tray app that reads PC sensors and sends them to a serial port, for example to an Arduino with a display.
+
+The display tells which values it needs, and in the app you choose the sensors for them. Nothing else is sent.
+
+It can read from Argus Monitor, LibreHardwareMonitor, HWiNFO and Windows itself.
 
 This project is licensed under GPL v2.
-LibreHardwareMonitory library is licensed under Mozilla Public License 2.0.
-
-This application supports sends hardware stats in a string output to a configured serial port in appsettings file. 
-
-## Configuration
-All the settings live in appsettings.json
-
-Following can be configured
- - SerialPortSettings: All the settings for serial port for Arduino live under this node.
- - OutputSettings: Hardware stat source and output format can be configured in this node.
-	- EnableHWiNFO: Enables HWiNFO integration.
-	- OutputInterval: Output interval in milliseconds.
-	- CustomOutput: (true/false) Disable the standard string output and choose another formatted output.
-	- CustomOutputFormat: As explained above this can be any string with the fields mentioend below in {} to output stats in a custom format.
-	- LibreHardwareMonitorStats: Settings for the LibreHardwareMonitorStats stats.
-	- HWiNFOStats: Settings for the HWiNFO stats.
-
-### Output format
-The default output format is of Key1:Value1#Key2:Value2#|
-Key values are definite in appSettings.json in LIbre
-
-This can be changed to any custom format and supports the following fields
-- CpuName
-- GpuName
-- All fields defined in LibreHardwareMonitorStats or HWiNFOStats section in appsettings.json
-
-- ### Built in sensors
-To use stats from built in LibreHardwareMonitor please do the following
-- Run the application once as administrator and check the console output to see what sensors are supported.
-- Note the sensor ids for the sensors you want to use. 
-
-Once this is done  define a section called "LibreHardwareMonitorStats" as shown below.
-```json
-"LibreHardwareMonitorStats": [
-      {
-        "StatName": "CpuTemperature",
-        "SensorId": "/amdcpu/0/temperature/2",
-        "DecimalPlaces": 1
-      }
-    ]
-```
-If you want to use multiple sensor values to calculate a value you can use the following format
-```json
-"LibreHardwareMonitorStats": [
-      {
-        "StatName": "CpuClock",
-        "SensorIds": [
-          "/amdcpu/0/clock/20",
-          "/amdcpu/0/clock/21",
-          "/amdcpu/0/clock/22",
-          "/amdcpu/0/clock/23",
-          "/amdcpu/0/clock/24",
-          "/amdcpu/0/clock/25",
-          "/amdcpu/0/clock/26",
-          "/amdcpu/0/clock/27",
-          "/amdcpu/0/clock/28",
-          "/amdcpu/0/clock/29",
-          "/amdcpu/0/clock/30",
-          "/amdcpu/0/clock/31"
-        ],
-        "Function": "Max",
-        "DecimalPlaces": 0
-      },
-    ]
-```
-- StatName is the field you want to add in your output.
-- SensorId is the the id of the senor you get from step 2
-- SensorIds is list of sensor Ids from step 2 in case you want to apply a function to calculate the value from multiple sensors.
-- Function is the function you want to apply to sensors. Average, Max and Min are supported.
-- DecimalPlaces is the number of decimal places you want the number to be. Default is 0.
-
-### HWiNFO
-To enable HWiNFO:
-- Please install from https://www.hwinfo.com/ and make sure you install the driver from "Driver Management" tab in its settings.
-- Enable "Auto Start" in "General / User Interface" section.
-- Please note that you only need the sensors part of HWiNFO for this. 
-- In Configure Sensors, goto "HWiNFO Gadget" and check "Enable reporting to Gadget" and "Report value in Gadget" for each reading
-  you want to support.
-
-Once this is done you can set "EnableHWInfo" to true in app settings and define a section called "HWiNFOStats" as shown below
-```json
-"HWiNFOStats": [
-      {
-        "StatName": "CpuTemperature",
-        "SensorName": "ASUS ROG CROSSHAIR VIII DARK HERO (Nuvoton NCT6798D)",
-        "ReadingName": "CPU",
-        "DecimalPlaces": 0
-      }
-    ]
-```
-- StatName is the field you want to add in your output.
-- SensorName is the the name of the overall sensor you can get form HWiNFO sensor screen.
-- ReadingName is the exact name of the reading you want to ouptput.
-- DecimalPlaces is the number of decimal places you want the number to be. Default is 0.
+The LibreHardwareMonitor library is licensed under Mozilla Public License 2.0. WPF-UI and the MVVM Toolkit are licensed under MIT.
 
 ## Installation
-This is a simple console application and has built in support to be run as a Windows Service as well which would be the easiest way to get it working.
+1. Install the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+2. Run `dotnet publish WeeHardwareStatMonitor.csproj -c Release -o <folder>` and start `WeeHardwareStatMonitor.exe` from that folder.
+3. The first time, a short setup asks your display what it needs, asks you where the values should come from, and finds the sensors. Argus Monitor and HWiNFO are optional, as LibreHardwareMonitor is built in.
 
-Please make sure you have the latest .net 5 runtime installed https://dotnet.microsoft.com/download/dotnet/5.0
+The app lives next to the clock. Click its icon to open the window. *Pause* frees the COM port, for example to flash the display.
 
-Please change settings to fit your use case in appsetttings.json
+## Display
+Use the [firmware](firmware/README.md) in this repository, which works with many boards and displays and lets you make your own layout and start screen, or write your own firmware: [PROTOCOL.md](PROTOCOL.md) tells what it has to send and receive.
 
-Run 'InstallService.bat' as an administrator.
+A display with older firmware can't tell what it needs. Add its stats yourself, with the names it expects. It gets all of them as `Name1:Value1#Name2:Value2#|`, and a stat without a value as 0. The baud rate on the *Connection* page only matters for these displays.
 
+With *Use my own output format* on the *Options* page a line can be anything. Put the names of stats in braces, as in `CPU {CT}c {CL}%`. The display isn't asked what it needs then.
 
-## Uninstallation
-Run "DeleteService.bat" as an administrator.
+## Stats
+Every value the display needs can have one or more sensors. The first sensor with a value is used and the others are fallbacks, which are only read when they are needed.
 
+*Add sensor* lists everything that can be read at the moment. Select several sensors, or put a `*` in an id, to combine them into their highest, lowest, average or total value.
 
-#  Note
-This was primarily written to use LibreHardwareMonitor to output stats to a serial port for use with Gnat Stats written by Rupert Hirst and Colin Conway.
+| Source | Id | Example |
+| --- | --- | --- |
+| Argus Monitor | `argus:type/sensor/data` | `argus:CpuTemperature/0/*` |
+| LibreHardwareMonitor | `lhm:` and its sensor id | `lhm:/gpu-nvidia/0/temperature/0` |
+| HWiNFO | `hwinfo:sensor name\|reading name` | `hwinfo:CPU [#0]: AMD Ryzen 9 5900X\|Total CPU Usage` |
+| Windows | `system:CpuName` | |
+
+*Find sensors* looks for the ones that are missing, and *Run the setup again* on the *Options* page looks for all of them again. The app remembers the sensors when you connect another display. For a complete list, see [examples/settings.json](examples/settings.json). That one is made for a PC with Argus Monitor, so expect to change the ids.
+
+### Argus Monitor
+Turn on the data API in the settings of Argus Monitor. Both the format of version 7.4 and the one of 7.5.01 and later are supported. No administrator rights are needed.
+
+### LibreHardwareMonitor
+GPU, network and memory usage work without administrator rights. CPU, drive and RAM temperatures need them, and also the [PawnIO](https://pawnio.eu/) driver. *Run as administrator* on the *Options* page takes care of the rights, also when starting with Windows.
+
+Motherboard sensors are off by default. Polling the ITE (IT87xx) chips on Gigabyte boards can make their sensors stop responding, especially if another program reads them too. Use Argus Monitor for fans and board temperatures instead, or turn them on at your own risk on the *Options* page.
+
+### HWiNFO
+- Install it from https://www.hwinfo.com/ and turn on "Auto Start" in its settings.
+- In "Configure Sensors", go to "HWiNFO Gadget" and check "Enable reporting to Gadget". Check "Report value in Gadget" for every reading you want to use.
+
+## Files
+Settings and a small log are in `%AppData%\WeeHardwareStatMonitor`.
+
+# Note
+This was primarily written to output stats to a serial port for use with Gnat Stats written by Rupert Hirst and Colin Conway.
 https://hackaday.io/project/19018-gnat-stats-tiny-oled-pc-performance-monitor
 
-However, the windows application that comes with it uses .net framework along with  OpenHardwareMonitor which was forked by LibreHardwareMonitor.
+However, the Windows application that comes with it uses .NET Framework along with OpenHardwareMonitor, which was forked by LibreHardwareMonitor.
 
-I decided to write a completely new version using LibreHardwareMonitor and .Net 5.
+I decided to write a completely new version using LibreHardwareMonitor and modern .NET.
 
-Please note that this project is licensed under GPLv2 so even though it is compatible with the Arduino code for Gnat Stats it shares no code with the original HardwareSerialMonitor application and unfortunately is incompatible with the distribution license for that project.
+This project is licensed under GPL v2, like Gnat Stats is now. It is compatible with the Arduino code for Gnat Stats, but shares no code with the original HardwareSerialMonitor application.
