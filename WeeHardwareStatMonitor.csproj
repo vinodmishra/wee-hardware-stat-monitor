@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWPF>true</UseWPF>
     <!-- Only for the icon next to the clock, which WPF doesn't have -->
@@ -9,6 +9,8 @@
     <!-- Wants DPI settings outside the manifest, which only works for WinForms windows -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <ApplicationIcon>WeeHardwareStatMonitor.ico</ApplicationIcon>
+    <!-- Leaves out the translations of WPF, as the app only has English -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>

@@ -10,9 +10,8 @@ This project is licensed under GPL v2.
 The LibreHardwareMonitor library is licensed under Mozilla Public License 2.0. WPF-UI and the MVVM Toolkit are licensed under MIT.
 
 ## Installation
-1. Install the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
-2. Run `dotnet publish WeeHardwareStatMonitor.csproj -c Release -o <folder>` and start `WeeHardwareStatMonitor.exe` from that folder.
-3. The first time, a short setup asks your display what it needs, asks you where the values should come from, and finds the sensors. Argus Monitor and HWiNFO are optional, as LibreHardwareMonitor is built in.
+1. Download the installer of the [latest release](https://github.com/vinodmishra/wee-hardware-stat-monitor/releases/latest) and run it. It isn't signed, so Windows may warn about it. *More info* and *Run anyway* start it.
+2. The first time, a short setup asks your display what it needs, asks you where the values should come from, and finds the sensors. Argus Monitor and HWiNFO are optional, as LibreHardwareMonitor is built in.
 
 The app lives next to the clock. Click its icon to open the window. *Pause* frees the COM port, for example to flash the display.
 
@@ -50,7 +49,17 @@ Motherboard sensors are off by default. Polling the ITE (IT87xx) chips on Gigaby
 - In "Configure Sensors", go to "HWiNFO Gadget" and check "Enable reporting to Gadget". Check "Report value in Gadget" for every reading you want to use.
 
 ## Files
-Settings and a small log are in `%AppData%\WeeHardwareStatMonitor`.
+Settings and a small log are in `%AppData%\WeeHardwareStatMonitor`. They stay when you uninstall the app.
+
+## Building
+Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 or later for the installer:
+
+```
+dotnet publish WeeHardwareStatMonitor.csproj -c Release -r win-x64 --self-contained -o bin/publish
+"C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+```
+
+The installer ends up in `bin\installer`. GitHub does the same for every push, and makes a release of every tag, such as `0.7`.
 
 # Note
 This was primarily written to output stats to a serial port for use with Gnat Stats written by Rupert Hirst and Colin Conway.
