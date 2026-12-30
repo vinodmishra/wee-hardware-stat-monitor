@@ -70,8 +70,8 @@ AMD cards can follow later: lm-sensors has their temperature, fan and power, and
 ### 6. Before merging
 - [ ] Check on Windows that nothing changed there, with a real display and with flashing. Also start the app a second time while the first one runs as administrator.
 - [ ] Try a real display on Linux, flash it, and flash a Pico over its drive.
-- [ ] Decide how to offer the Linux version, and build it in `.github/workflows/build.yml`. Every push to `main` publishes a release.
-- [ ] Update the README and its pictures. The user guide and the developer guide are done, except for how to install the Linux version.
+- [x] Decide how to offer the Linux version, and build it in `.github/workflows/build.yml`. It's a `.tar.gz` with everything the app needs, and `install.sh` installs it with one command. That works from the first release on, so once this is merged.
+- [ ] Update the pictures in the README. Its text, the user guide and the developer guide are done.
 
 ## Trying it
 ```

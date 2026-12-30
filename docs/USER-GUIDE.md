@@ -64,6 +64,12 @@ Motherboard sensors are off by default. Polling the ITE (IT87xx) chips on Gigaby
 3. Check "Report value in Gadget" for every reading you want to use.
 
 ## Linux
+This installs the latest release for your user, without root. Run it again to update the app:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vinodmishra/wee-hardware-stat-monitor/main/install.sh | bash
+```
+
 Loads, clocks, memory and network speeds come from Linux itself. An NVIDIA card is read with `nvidia-smi`, which comes with NVIDIA's own driver. The app doesn't need root.
 
 Temperatures, fans and voltages come from lm-sensors. Install the package `lm-sensors`, which is called `lm_sensors` on Fedora and Arch. The app shows what the command `sensors` shows, so if a fan is missing there, its driver isn't loaded. The app never looks for chips or loads drivers itself, as that can make the sensors of some Gigabyte boards stop responding.
@@ -94,3 +100,9 @@ You can also write your own firmware: [PROTOCOL.md](../PROTOCOL.md) tells what i
 Settings and a small log are in `%AppData%\WeeHardwareStatMonitor`. They stay when you uninstall the app. On Linux they are in `~/.config/WeeHardwareStatMonitor`, and the compilers in `~/.local/share/WeeStats`.
 
 On Windows the compilers are in `%LocalAppData%\WeeStats`, as some of them need a short path. While the app runs as administrator it has its own in its program folder, so other programs can't replace what runs with these rights. Uninstalling deletes both.
+
+To uninstall the app on Linux, which also deletes the compilers:
+
+```
+curl -fsSL https://raw.githubusercontent.com/vinodmishra/wee-hardware-stat-monitor/main/install.sh | bash -s -- --uninstall
+```

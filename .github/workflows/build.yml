@@ -39,16 +39,37 @@ jobs:
           path: bin/installer
           if-no-files-found: error
 
-  release:
+  linux:
     needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the app
+        run: dotnet publish WeeHardwareStatMonitor.csproj -c Release -r linux-x64 --self-contained -o bin/publish -p:Version=${{ needs.build.outputs.version }}
+      - name: Pack it for install.sh
+        run: |
+          cp LICENSE assets/logo.svg bin/publish
+          mkdir bin/linux
+          tar -czf bin/linux/WeeHardwareStatMonitor-linux-x64.tar.gz --exclude='*.pdb' -C bin/publish .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: bin/linux
+          if-no-files-found: error
+
+  release:
+    needs: [build, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: installer
-      - run: gh release create "$VERSION" *.exe --target "$GITHUB_SHA" --generate-notes
+          merge-multiple: true
+      - run: gh release create "$VERSION" *.exe *.tar.gz --target "$GITHUB_SHA" --generate-notes
         env:
           VERSION: ${{ needs.build.outputs.version }}
           GH_TOKEN: ${{ github.token }}

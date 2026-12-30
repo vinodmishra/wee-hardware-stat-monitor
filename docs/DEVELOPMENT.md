@@ -16,6 +16,8 @@ The app also runs on Linux:
 dotnet run --project WeeHardwareStatMonitor.csproj
 ```
 
+`install.sh` installs the `.tar.gz` of the latest release for the user who runs it. `.github/workflows/build.yml` makes that file.
+
 Avalonia's build step sends usage data, unless `AVALONIA_TELEMETRY_OPTOUT=1` is set.
 
 ## How the code fits together
@@ -35,6 +37,6 @@ Avalonia's build step sends usage data, unless `AVALONIA_TELEMETRY_OPTOUT=1` is 
 Classes that only work on Windows have `[SupportedOSPlatform("windows")]`, so the build warns when Linux could get there. It doesn't warn about LibreHardwareMonitor's library, which isn't there on Linux at all: only `LibreHardwareMonitorSource` can use it.
 
 ## Releasing
-Every push to main builds the installer on GitHub and publishes it as a release.
+Every push to main builds the installer and the version for Linux on GitHub, and publishes them as a release.
 
 [GitVersion](https://gitversion.net/) chooses the version, which is the last one with its third number one higher. Put `+semver: minor` or `+semver: major` in a commit message to raise the second or first number instead.
