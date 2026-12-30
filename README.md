@@ -4,8 +4,6 @@
 
 # Wee Hardware Stat Monitor
 
-[![Stars](https://img.shields.io/github/stars/vinodmishra/wee-hardware-stat-monitor?style=for-the-badge&label=stars&color=D6A102)](https://github.com/vinodmishra/wee-hardware-stat-monitor/stargazers)
-[![Downloads](https://img.shields.io/github/downloads/vinodmishra/wee-hardware-stat-monitor/total?style=for-the-badge&label=downloads&color=D81B40)](https://github.com/vinodmishra/wee-hardware-stat-monitor/releases)
 [![Latest Release](https://img.shields.io/github/v/release/vinodmishra/wee-hardware-stat-monitor?sort=semver&style=for-the-badge&label=release&color=5DA3A6)](https://github.com/vinodmishra/wee-hardware-stat-monitor/releases/latest)
 [![Build](https://img.shields.io/github/actions/workflow/status/vinodmishra/wee-hardware-stat-monitor/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/vinodmishra/wee-hardware-stat-monitor/actions/workflows/build.yml)
 
