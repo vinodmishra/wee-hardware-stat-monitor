@@ -16,7 +16,7 @@ What is left to make the app run on Linux. This file goes away once the branch `
 - One app for both systems, with the same window, settings file, protocol and firmware.
 - lm-sensors is one source, like Argus Monitor or HWiNFO on Windows. People install it and its drivers themselves, such as `it87` for the fans on Gigabyte boards.
 - **The app only reads what lm-sensors reports.** It never runs `sensors-detect`, loads drivers or looks for chips, as that makes the sensors of some Gigabyte boards stop responding.
-- It doesn't need root.
+- It doesn't need root. Only `install.sh` uses it, to let the user read the power of the CPU.
 - LibreHardwareMonitor, Argus Monitor and HWiNFO stay for Windows only.
 
 ## Steps
@@ -43,7 +43,7 @@ Where the [known keys](../PROTOCOL.md#known-keys) can come from:
 | `CT` | lm-sensors: `Tctl` of `k10temp`, `Package id 0` of `coretemp` |
 | `CL` | `/proc/stat`, the difference since the last time |
 | `CC` | The highest `/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq`, which is in kHz |
-| `CP` | Left out at first, as only root can read the CPU's energy counter |
+| `CP` | `energy_uj` of `package-0` in `/sys/class/powercap`, the difference since the last time. Only root can read it, so `install.sh` adds a udev rule that gives it to the user |
 | `GN` `GT` `GL` `GCC` `GMC` `GML` `GMU` `GMT` `GP` `GFSL` | `nvidia-smi` |
 | `FSR` | Not for NVIDIA, which only tells the fan speed in % |
 | `RL` `RU` `RA` | `MemTotal` and `MemAvailable` in `/proc/meminfo`. Use 1024³ bytes for a GB, as on Windows |

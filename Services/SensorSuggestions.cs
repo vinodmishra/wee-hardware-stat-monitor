@@ -67,7 +67,7 @@ public static class SensorSuggestions
             System("CpuClock"),
             Lhm("{cpu}/clock/*") with { Combined = "{cpu}/clock/*" }),
         new("CL", StatFunction.First, Argus("CpuLoad/0/0"), HWiNFO("^Total CPU Usage$"), System("CpuLoad"), Lhm("{cpu}/load/*", "^CPU Total")),
-        new("CP", StatFunction.First, Argus("CpuPower/0/0"), HWiNFO("^CPU Package Power"), Lhm("{cpu}/power/*", "^Package", "^CPU Package")),
+        new("CP", StatFunction.First, Argus("CpuPower/0/0"), HWiNFO("^CPU Package Power"), System("CpuPower"), Lhm("{cpu}/power/*", "^Package", "^CPU Package")),
         new("GT", StatFunction.First, Argus("GpuTemperature/0/0"), HWiNFO("^GPU Temperature$"), Nvidia("temperature.gpu"), Lhm("{gpu}/temperature/*", "^GPU Core")),
         new("GL", StatFunction.First, Argus("GpuLoad/0/0"), HWiNFO("^GPU Core Load$", "^GPU Utilization$"), Nvidia("utilization.gpu"), Lhm("{gpu}/load/*", "^GPU Core", "^D3D 3D")),
         new("GCC", StatFunction.First, Argus("GpuCoreClk/0/0"), HWiNFO("^GPU Clock$"), Nvidia("clocks.gr"), Lhm("{gpu}/clock/*", "^GPU Core")),

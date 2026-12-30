@@ -64,7 +64,7 @@ Motherboard sensors are off by default. Polling the ITE (IT87xx) chips on Gigaby
 3. Check "Report value in Gadget" for every reading you want to use.
 
 ## Linux
-This installs the latest release for your user, without root. Run it again to update the app:
+This installs the latest release for your user. Run it again to update the app:
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vinodmishra/wee-hardware-stat-monitor/main/install.sh | bash
@@ -83,8 +83,9 @@ chip "nct6798-isa-0290"
     label fan2 "Front fans"
 ```
 
+Linux only tells root how much power the CPU uses, as exact values can help malicious programs to guess secrets. The installer lets your account read it too, which is why it asks for your password. Other programs that you run can read it then as well. Without the password everything else still works, and uninstalling the app takes the right away again.
+
 The setup doesn't find these by itself:
-- **CPU power**, as only root can read it
 - **The speed of an NVIDIA fan in RPM**, as the driver only tells it in %
 - **AMD cards**. Their temperature, fan and power are in lm-sensors, so you can choose them yourself
 

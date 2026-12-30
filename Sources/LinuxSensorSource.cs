@@ -30,6 +30,10 @@ namespace WeeHardwareStatMonitor.Sources;
 public sealed class LinuxSensorSource : SystemSensorSource
 {
     private const double KilobytesPerGigabyte = 1024 * 1024;
+    private const double MicrojoulesPerJoule = 1_000_000;
+
+    // In W. No processor gets there.
+    private const double ImpossiblePower = 2000;
 
     // Several things can ask right after each other, and loads and speeds over such a short time say nothing
     private static readonly TimeSpan MinimumPeriod = TimeSpan.FromMilliseconds(200);
@@ -39,8 +43,9 @@ public sealed class LinuxSensorSource : SystemSensorSource
     private sealed record Traffic(long Received, long Sent);
 
     /// <summary>What only counts up, so it takes two of these to know a load or a speed.</summary>
-    private sealed record Counters(long Time, CpuTimes Cpu, IReadOnlyDictionary<string, Traffic> Networks);
+    private sealed record Counters(long Time, CpuTimes Cpu, double? CpuEnergy, IReadOnlyDictionary<string, Traffic> Networks);
 
+    private readonly string _cpuEnergy = FindCpuEnergy();
     private Counters _last;
     private IReadOnlyList<SensorReading> _lastRates = [];
 
@@ -82,7 +87,8 @@ public sealed class LinuxSensorSource : SystemSensorSource
         if (_last != null && Stopwatch.GetElapsedTime(_last.Time) < MinimumPeriod)
             return _lastRates;
 
-        var current = new Counters(Stopwatch.GetTimestamp(), ReadCpuTimes(), ReadNetworks());
+        var current = new Counters(
+            Stopwatch.GetTimestamp(), ReadCpuTimes(), _cpuEnergy == null ? null : ReadNumber(_cpuEnergy), ReadNetworks());
         var period = _last == null ? 0 : Stopwatch.GetElapsedTime(_last.Time, current.Time).TotalSeconds;
 
         var total = current.Cpu.Total - _last?.Cpu.Total;
@@ -91,6 +97,8 @@ public sealed class LinuxSensorSource : SystemSensorSource
         {
             new("CpuLoad", "Processor", "Load", total > 0 ? Math.Clamp(100 * (1 - idle.Value / total.Value), 0, 100) : null, "%")
         };
+        if (_cpuEnergy != null)
+            rates.Add(new SensorReading("CpuPower", "Processor", "Power", GetPower(current.CpuEnergy, _last?.CpuEnergy), "W"));
 
         foreach (var (name, traffic) in current.Networks)
         {
@@ -104,6 +112,30 @@ public sealed class LinuxSensorSource : SystemSensorSource
 
         // It starts over when the adapter was gone for a while
         double? GetSpeed(long now, long? before) => now >= before ? (now - before) / period : null;
+
+        double? GetPower(double? now, double? before)
+        {
+            // The counter starts over every few minutes. It also does so when the PC slept, and then the result makes no sense.
+            var used = now >= before ? now - before : now - before + ReadNumber(Path.Combine(Path.GetDirectoryName(_cpuEnergy)!, "max_energy_range_uj"));
+            var power = used / MicrojoulesPerJoule / period;
+            return power < ImpossiblePower ? power : null;
+        }
+    }
+
+    /// <returns>The file that counts the energy the processor used, in µJ, or null if there is none. It's called intel on AMD processors too.</returns>
+    private static string FindCpuEnergy()
+    {
+        try
+        {
+            return Directory.EnumerateDirectories("/sys/class/powercap", "intel-rapl:*")
+                            .Where(d => File.ReadAllText(Path.Combine(d, "name")).StartsWith("package-0"))
+                            .Select(d => Path.Combine(d, "energy_uj"))
+                            .FirstOrDefault();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     private static CpuTimes ReadCpuTimes()
@@ -144,7 +176,7 @@ public sealed class LinuxSensorSource : SystemSensorSource
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Cores can be turned off
+            // Cores can be turned off, and the energy is only for root until install.sh changes that
             return null;
         }
     }

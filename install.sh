@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installs the latest release of Wee Hardware Stat Monitor on Linux for the current user, or updates it. Needs no root.
+# Installs the latest release of Wee Hardware Stat Monitor on Linux for the current user, or updates it. Only uses
+# root to let the user read how much power the CPU uses.
 #
 #   curl -fsSL https://raw.githubusercontent.com/vinodmishra/wee-hardware-stat-monitor/main/install.sh | bash
 #
@@ -15,6 +16,7 @@ app="$data/$id"
 menu="$data/applications/$id.desktop"
 icon="$data/icons/hicolor/scalable/apps/$id.svg"
 autostart="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/$id.desktop"
+power_rule="/etc/udev/rules.d/70-$id.rules"
 
 fail() {
     echo "$1" >&2
@@ -31,11 +33,48 @@ check_not_running() {
     done
 }
 
+# Prints the file that counts the energy the CPU uses. It's called intel on AMD processors too.
+find_cpu_energy() {
+    local zone
+    for zone in /sys/class/powercap/intel-rapl:*; do
+        case "$(cat "$zone/name" 2> /dev/null)" in
+            package-0*) echo "$zone/energy_uj"; return ;;
+        esac
+    done
+    return 1
+}
+
+# Since 2020 only root can read it, as exact values can help other programs to guess secrets. So this is only for the
+# current user, and udev does it again after every start.
+allow_cpu_power() {
+    local energy
+    energy="$(find_cpu_energy)" || return 0
+    [ ! -r "$energy" ] || return 0
+
+    echo "Letting your account read how much power the CPU uses, which needs sudo"
+    # shellcheck disable=SC2016 # $1 and $2 are for the other shell
+    if ! sudo sh -c 'umask 022 && echo "$1" > "$2" && udevadm control --reload && udevadm trigger --subsystem-match=powercap && udevadm settle --timeout=10' sh \
+        "ACTION!=\"remove\", SUBSYSTEM==\"powercap\", KERNEL==\"intel-rapl:*\", ATTR{name}==\"package-0*\", RUN+=\"/bin/chown $(id -u) /sys%p/energy_uj\"" \
+        "$power_rule" || [ ! -r "$energy" ]; then
+        echo "That didn't work, so the app can't show the power of the CPU. Run this again to retry." >&2
+    fi
+}
+
+# Leaves the rule alone if it's for another user of this PC
+forbid_cpu_power() {
+    grep -qs "/bin/chown $(id -u) " "$power_rule" || return 0
+    echo "Removing the right to read the power of the CPU, which needs sudo"
+    # shellcheck disable=SC2016 # $1 and $2 are for the other shell
+    sudo sh -c 'rm -f "$1" && udevadm control --reload && { [ -z "$2" ] || chown root "$2"; }' sh "$power_rule" "$(find_cpu_energy || true)" ||
+        echo "That didn't work. Delete $power_rule yourself to do it." >&2
+}
+
 uninstall() {
     check_not_running
     # The compilers that the app downloaded are in WeeStats
     rm -rf "$app" "$data/WeeStats"
     rm -f "$menu" "$icon" "$autostart"
+    forbid_cpu_power
     echo "$name is removed. Your settings are still in ${XDG_CONFIG_HOME:-$HOME/.config}/$id."
 }
 
@@ -72,6 +111,7 @@ Categories=System;Monitor;
 StartupWMClass=$id
 END
 
+    allow_cpu_power
     echo "$name is installed. Start it from the menu of your desktop."
     if ! command -v sensors > /dev/null; then
         echo "For temperatures and fans, also install the package lm-sensors, which is called lm_sensors on Fedora and Arch."
