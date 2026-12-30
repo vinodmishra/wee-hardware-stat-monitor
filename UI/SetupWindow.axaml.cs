@@ -21,22 +21,22 @@ using System.Collections.Generic;
 using System.IO.Ports;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using FluentAvalonia.UI.Windowing;
 using LibreHardwareMonitor.PawnIo;
-using Wpf.Ui.Controls;
 using WeeHardwareStatMonitor.Models;
 using WeeHardwareStatMonitor.Services;
 using WeeHardwareStatMonitor.Sources;
 
 namespace WeeHardwareStatMonitor.UI;
 
-/// <param name="Display">The display that was found, or null.</param>
-/// <param name="Stats">The sensors that were found for it.</param>
-public sealed record SetupResult(DisplayInfo Display, IReadOnlyList<StatSettings> Stats, string Port, bool StartWithWindows, bool RunAsAdministrator);
+/// <summary>A source of sensors to choose from.</summary>
+/// <param name="Description">What it is good for, or how to get it.</param>
+public sealed record SourceChoice(ISensorSource Source, string Description, string Status, bool IsAvailable);
 
 /// <summary>Asks the display what it needs and finds the sensors for that, so nobody has to choose them one by one.</summary>
-public partial class SetupWindow : FluentWindow
+public sealed partial class SetupWindow : FAAppWindow
 {
     private readonly MonitorEngine _engine;
 
@@ -51,7 +51,13 @@ public partial class SetupWindow : FluentWindow
         ListPorts();
         Port.Text = string.IsNullOrEmpty(port) && Port.Items.Count == 1 ? (string)Port.Items[0] : port;
         StartWithWindows.IsChecked = startWithWindows;
-        Loaded += async (_, _) => await FindSourcesAsync();
+        Port.PropertyChanged += (_, e) =>
+        {
+            // What it said was about the port before this one
+            if (e.Property == ComboBox.TextProperty && _canSkipDisplay)
+                UpdateFinish();
+        };
+        Opened += async (_, _) => await FindSourcesAsync();
     }
 
     /// <summary>Null if the setup wasn't finished.</summary>
@@ -66,8 +72,6 @@ public partial class SetupWindow : FluentWindow
 
     // Without the rights the sensors that need them can't be found
     private bool HasToRestart => IsLibreHardwareMonitorSelected && RunAsAdministrator.IsChecked == true && !WindowsIntegration.IsAdministrator;
-
-    private sealed record SourceChoice(ISensorSource Source, string Description, string Status, bool IsAvailable);
 
     private async Task FindSourcesAsync()
     {
@@ -105,8 +109,8 @@ public partial class SetupWindow : FluentWindow
 
     private void OnSourceChanged(object sender, SelectionChangedEventArgs e)
     {
-        AdministratorCard.Visibility = IsLibreHardwareMonitorSelected ? Visibility.Visible : Visibility.Collapsed;
-        DriverHint.Visibility = IsLibreHardwareMonitorSelected && !PawnIo.IsInstalled ? Visibility.Visible : Visibility.Collapsed;
+        AdministratorCard.IsVisible = IsLibreHardwareMonitorSelected;
+        DriverHint.IsVisible = IsLibreHardwareMonitorSelected && !PawnIo.IsInstalled;
         RunAsAdministrator.IsChecked = IsLibreHardwareMonitorSelected;
         UpdateFinish();
     }
@@ -123,12 +127,6 @@ public partial class SetupWindow : FluentWindow
 
     private async void OnCheckAgain(object sender, RoutedEventArgs e) => await FindSourcesAsync();
 
-    private void OnPortChanged(object sender, TextChangedEventArgs e)
-    {
-        if (_canSkipDisplay)
-            UpdateFinish();
-    }
-
     private void OnPortsOpened(object sender, EventArgs e) => ListPorts();
 
     private void ListPorts()
@@ -138,17 +136,19 @@ public partial class SetupWindow : FluentWindow
         Port.Text = port;
     }
 
+    private void OnCancel(object sender, RoutedEventArgs e) => Close();
+
     private async void OnFinish(object sender, RoutedEventArgs e)
     {
         if (HasToRestart)
         {
             NeedsRestart = true;
-            DialogResult = false;
+            Close();
             return;
         }
 
         var main = Selected.Source.Name;
-        var port = Port.Text.Trim();
+        var port = Port.Text?.Trim() ?? "";
         var canSkipDisplay = _canSkipDisplay;
         try
         {
@@ -179,8 +179,9 @@ public partial class SetupWindow : FluentWindow
             return;
         }
 
+        // It may have been closed in the meantime
         if (IsLoaded)
-            DialogResult = true;
+            Close();
     }
 
     private async Task<Dictionary<string, IReadOnlyList<SensorReading>>> ReadSensorsAsync(string main)
@@ -206,7 +207,7 @@ public partial class SetupWindow : FluentWindow
 
     private void SetBusy(string message)
     {
-        Progress.Visibility = message == null ? Visibility.Collapsed : Visibility.Visible;
+        Progress.IsVisible = message != null;
         Choices.IsEnabled = message == null;
         if (message == null)
         {

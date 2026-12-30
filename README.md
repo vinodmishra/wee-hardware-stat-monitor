@@ -75,7 +75,7 @@ The app now lives next to the clock. Click its icon to open the window.
 
 | Component | Technology |
 |---|---|
-| App | C# and .NET 10, with WPF, [WPF-UI](https://github.com/lepoco/wpfui) and the [MVVM Toolkit](https://github.com/CommunityToolkit/dotnet) |
+| App | C# and .NET 10, with [Avalonia](https://github.com/AvaloniaUI/Avalonia), [FluentAvalonia](https://github.com/amwx/FluentAvalonia) and the [MVVM Toolkit](https://github.com/CommunityToolkit/dotnet) |
 | Sensors | [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), the data API of Argus Monitor, and the gadget values of HWiNFO |
 | Firmware | Arduino C++ with [GFX Library for Arduino](https://github.com/moononournation/Arduino_GFX) |
 | Flashing | [arduino-cli](https://github.com/arduino/arduino-cli) |
@@ -85,7 +85,7 @@ The app now lives next to the clock. Click its icon to open the window.
 
 ## License
 
-Wee Hardware Stat Monitor is licensed under the [GNU General Public License, version 2](LICENSE). The LibreHardwareMonitor library is licensed under the Mozilla Public License 2.0. WPF-UI and the MVVM Toolkit are licensed under MIT.
+Wee Hardware Stat Monitor is licensed under the [GNU General Public License, version 2](LICENSE). The LibreHardwareMonitor library is licensed under the Mozilla Public License 2.0. Avalonia, FluentAvalonia, FluentIcons and the MVVM Toolkit are licensed under MIT.
 
 ---
 

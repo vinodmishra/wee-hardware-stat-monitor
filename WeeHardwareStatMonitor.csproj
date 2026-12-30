@@ -24,10 +24,4 @@
     <!-- The app compiles it with the user's choices -->
     <Content Include="firmware\**\*.h;firmware\**\*.cpp;firmware\firmware.ino;firmware\options.json;firmware\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-
-  <!-- These still have to be moved from WPF to Avalonia -->
-  <ItemGroup>
-    <Compile Remove="UI\ConnectionPage.xaml.cs;UI\FirmwarePage.xaml.cs;UI\OptionsPage.xaml.cs;UI\SensorWindow.xaml.cs;UI\SetupWindow.xaml.cs;UI\StatWindow.xaml.cs" />
-    <None Include="UI\*.xaml.cs" />
-  </ItemGroup>
 </Project>

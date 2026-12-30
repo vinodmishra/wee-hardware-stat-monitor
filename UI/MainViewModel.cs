@@ -190,12 +190,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void ListPorts()
     {
-        // Clearing the list would also clear the port that is selected
+        // The box empties itself when what is in it leaves the list, but the port may only be unplugged for now
+        var port = Port;
         var ports = SerialPort.GetPortNames().Distinct().Order().ToList();
         foreach (var gone in Ports.Except(ports).ToList())
             Ports.Remove(gone);
         foreach (var added in ports.Except(Ports).ToList())
             Ports.Add(added);
+        Port = port;
     }
 
     public void AddStat(StatSettings stat)
@@ -242,7 +244,11 @@ public sealed partial class MainViewModel : ObservableObject
 
         // Without a display both lists are the same
         (_stats[index], _stats[target]) = (_stats[target], _stats[index]);
+
+        // The list on the screen lets go of a row that moves
+        var stat = SelectedStat;
         Stats.Move(index, target);
+        SelectedStat = stat;
     }
 
     /// <summary>Uses what was chosen in the setup. Only saves it the first time, to not overwrite anything without asking.</summary>

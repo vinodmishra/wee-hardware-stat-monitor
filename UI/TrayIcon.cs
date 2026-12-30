@@ -145,6 +145,12 @@ public sealed class TrayIcon : IDisposable
             return false;
         }
 
-        return _window == null || await _window.TryCloseAsync();
+        if (_window == null)
+            return true;
+
+        // The question about unsaved changes has to be seen, even if the window is minimized
+        if (_window.ViewModel.IsDirty)
+            ShowWindow();
+        return await _window.TryCloseAsync();
     }
 }

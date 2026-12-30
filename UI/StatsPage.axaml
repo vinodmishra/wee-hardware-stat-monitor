@@ -36,10 +36,7 @@
                     </Button>
                 </StackPanel>
                 <Button Classes="accent" VerticalAlignment="Center" Click="OnAdd" IsVisible="{Binding CanEditList}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <icons:SymbolIcon Symbol="Add" FontSize="16" />
-                        <TextBlock Text="Add stat" />
-                    </StackPanel>
+                    <local:IconLabel Symbol="Add" Text="Add stat" />
                 </Button>
             </StackPanel>
             <StackPanel>
@@ -52,10 +49,7 @@
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"
                    IsVisible="{Binding UnassignedStats, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Button DockPanel.Dock="Right" Margin="16,0,0,0" Click="OnFindSensors">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <icons:SymbolIcon Symbol="Wand" FontSize="16" />
-                    <TextBlock Text="Find sensors" />
-                </StackPanel>
+                <local:IconLabel Symbol="Wand" Text="Find sensors" />
             </Button>
             <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="body">
                 <Run Text="Choose a sensor for " /><Run Text="{Binding UnassignedStats}" FontWeight="SemiBold" />
@@ -66,10 +60,7 @@
                    IsVisible="{Binding MissingStats, Converter={x:Static ObjectConverters.IsNotNull}}">
             <Button DockPanel.Dock="Right" Margin="16,0,0,0" Click="OnRestartAsAdministrator" IsVisible="{Binding IsNotAdministrator}"
                     ToolTip.Tip="LibreHardwareMonitor needs this for CPU, drive and RAM temperatures">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <icons:SymbolIcon Symbol="Shield" FontSize="16" />
-                    <TextBlock Text="Restart as administrator" />
-                </StackPanel>
+                <local:IconLabel Symbol="Shield" Text="Restart as administrator" />
             </Button>
             <TextBlock VerticalAlignment="Center" Classes="body">
                 <Run Text="No value for " /><Run Text="{Binding MissingStats}" FontWeight="SemiBold" />
@@ -88,10 +79,7 @@
             <TextBlock Text="Connect your display to see what it needs" Classes="body" HorizontalAlignment="Center" />
             <TextBlock Text="If it can't tell, add the stats yourself." Classes="caption" HorizontalAlignment="Center" Margin="0,4,0,0" />
             <Button Margin="0,12,0,0" HorizontalAlignment="Center" Click="OnFindSensors">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <icons:SymbolIcon Symbol="Wand" FontSize="16" />
-                    <TextBlock Text="Set up" />
-                </StackPanel>
+                <local:IconLabel Symbol="Wand" Text="Set up" />
             </Button>
         </StackPanel>
 

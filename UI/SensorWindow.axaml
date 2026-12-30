@@ -1,0 +1,80 @@
+<windowing:FAAppWindow x:Class="WeeHardwareStatMonitor.UI.SensorWindow"
+                       xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:windowing="using:FluentAvalonia.UI.Windowing"
+                       xmlns:ui="using:FluentAvalonia.UI.Controls"
+                       xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+                       xmlns:models="using:WeeHardwareStatMonitor.Models"
+                       xmlns:sources="using:WeeHardwareStatMonitor.Sources"
+                       Title="Choose a sensor"
+                       Icon="/WeeHardwareStatMonitor.ico"
+                       Width="760" Height="700" MinWidth="560" MinHeight="420"
+                       WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ShowAsDialog="True"
+                       Background="Transparent" TransparencyLevelHint="Mica">
+    <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="24,8,24,10">
+            <ComboBox x:Name="Source" DockPanel.Dock="Left" Width="210" SelectionChanged="OnSourceChanged"
+                      DisplayMemberBinding="{Binding DisplayName, DataType={x:Type sources:ISensorSource}}" />
+            <Button DockPanel.Dock="Right" ToolTip.Tip="Read again" Margin="8,0,0,0" VerticalAlignment="Stretch" Click="OnRefresh">
+                <icons:SymbolIcon Symbol="ArrowClockwise" FontSize="16" />
+            </Button>
+            <TextBox x:Name="Search" Margin="8,0,0,0" PlaceholderText="Search" TextChanged="OnSearch">
+                <TextBox.InnerLeftContent>
+                    <icons:SymbolIcon Symbol="Search" FontSize="16" Margin="10,0,0,0" />
+                </TextBox.InnerLeftContent>
+            </TextBox>
+        </DockPanel>
+
+        <Border DockPanel.Dock="Bottom" Padding="24,14" BorderThickness="0,1,0,0"
+                Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="Cancel" IsCancel="True" MinWidth="90" Click="OnCancel" />
+                    <Button x:Name="Ok" Content="OK" IsDefault="True" IsEnabled="False" Classes="accent" MinWidth="90" Click="OnOk" />
+                </StackPanel>
+                <TextBlock x:Name="Message" Classes="caption" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <Panel Margin="24,0,16,0">
+            <ListBox x:Name="List" SelectionMode="Multiple" BorderThickness="0" Background="Transparent"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="OnSelectionChanged" DoubleTapped="OnDoubleTapped">
+                <ListBox.Styles>
+                    <Style Selector="ListBoxItem">
+                        <Setter Property="Padding" Value="12,3" />
+                    </Style>
+                    <!-- Only the names of the groups can't be chosen. They stay readable, and selecting everything doesn't show on them. -->
+                    <Style Selector="ListBoxItem:disabled">
+                        <Setter Property="Opacity" Value="1" />
+                    </Style>
+                    <Style Selector="ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                    </Style>
+                    <Style Selector="ListBoxItem:disabled /template/ Rectangle#SelectionIndicator">
+                        <Setter Property="IsVisible" Value="False" />
+                    </Style>
+                </ListBox.Styles>
+                <ListBox.DataTemplates>
+                    <!-- The name of a group, above its sensors -->
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding}" Classes="sectionTitle" Margin="-6,12,0,4" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                    </DataTemplate>
+                    <DataTemplate x:DataType="models:SensorReading">
+                        <DockPanel Background="Transparent">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,4,0">
+                                <TextBlock Text="{Binding Value, StringFormat='{}{0:0.##}'}" Classes="body" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Unit}" Classes="caption" Width="36" Margin="5,0,0,1" VerticalAlignment="Bottom" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Label}" Classes="body" />
+                                <TextBlock Text="{Binding Id}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.DataTemplates>
+            </ListBox>
+            <ui:FAProgressRing x:Name="Progress" IsIndeterminate="True" Width="40" Height="40" IsVisible="False" />
+        </Panel>
+    </DockPanel>
+</windowing:FAAppWindow>

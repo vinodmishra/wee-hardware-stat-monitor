@@ -1,0 +1,91 @@
+<windowing:FAAppWindow x:Class="WeeHardwareStatMonitor.UI.SetupWindow"
+                       xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:windowing="using:FluentAvalonia.UI.Windowing"
+                       xmlns:ui="using:FluentAvalonia.UI.Controls"
+                       xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
+                       xmlns:local="using:WeeHardwareStatMonitor.UI"
+                       Title="Set up"
+                       Icon="/WeeHardwareStatMonitor.ico"
+                       Width="680" Height="700" MinWidth="560" MinHeight="560"
+                       WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ShowAsDialog="True"
+                       Background="Transparent" TransparencyLevelHint="Mica">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="24,14" BorderThickness="0,1,0,0"
+                Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="Not now" IsCancel="True" MinWidth="90" Click="OnCancel" />
+                    <Button x:Name="Finish" Content="Finish" Classes="accent" MinWidth="90" Click="OnFinish" />
+                </StackPanel>
+                <DockPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                    <ui:FAProgressRing x:Name="Progress" IsIndeterminate="True" Width="18" Height="18" Margin="0,0,10,0" IsVisible="False" />
+                    <TextBlock x:Name="Message" Classes="caption" VerticalAlignment="Center" TextWrapping="Wrap" />
+                </DockPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel x:Name="Choices" Margin="24,8,24,20">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Bottom" Click="OnCheckAgain">
+                        <local:IconLabel Symbol="ArrowClockwise" Text="Check again" />
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Text="Where should the values come from?" Classes="pageTitle" FontSize="22" />
+                        <TextBlock Text="Finds the sensors for what your display needs. You can change them later." Classes="caption" Margin="0,4,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ListBox x:Name="Sources" Margin="0,14,0,0" BorderThickness="0" Background="Transparent" SelectionChanged="OnSourceChanged">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem" x:DataType="local:SourceChoice">
+                            <Setter Property="IsEnabled" Value="{Binding IsAvailable}" />
+                            <Setter Property="Padding" Value="14,8" />
+                        </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="local:SourceChoice">
+                            <DockPanel Background="Transparent">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Classes="caption" VerticalAlignment="Center" Margin="16,0,0,0" />
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Source.DisplayName}" Classes="body" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Description}" Classes="caption" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel x:Name="DriverHint" Margin="0,10,0,0" IsVisible="False">
+                    <TextBlock Classes="body" TextWrapping="Wrap"
+                               Text="The CPU temperature, clock and power also need the free PawnIO driver, which isn't installed. Without it you get the other stats." />
+                    <HyperlinkButton NavigateUri="https://pawnio.eu/">
+                        <local:IconLabel Symbol="Open" Text="Get PawnIO" />
+                    </HyperlinkButton>
+                </StackPanel>
+
+                <TextBlock Text="Display" Classes="sectionTitle" />
+                <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}"
+                                       Header="COM port" Description="Where the display is connected">
+                    <ui:FASettingsExpander.Footer>
+                        <ComboBox x:Name="Port" Width="150" IsEditable="True" DropDownOpened="OnPortsOpened" />
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
+
+                <TextBlock Text="Starting" Classes="sectionTitle" />
+                <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Power}" Header="Start with Windows">
+                    <ui:FASettingsExpander.Footer>
+                        <ToggleSwitch x:Name="StartWithWindows" />
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
+                <ui:FASettingsExpander x:Name="AdministratorCard" Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Shield}" Header="Run as administrator"
+                                       Description="LibreHardwareMonitor needs this for the CPU temperature, clock and power">
+                    <ui:FASettingsExpander.Footer>
+                        <ToggleSwitch x:Name="RunAsAdministrator" IsCheckedChanged="OnAdministratorChanged" />
+                    </ui:FASettingsExpander.Footer>
+                </ui:FASettingsExpander>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</windowing:FAAppWindow>

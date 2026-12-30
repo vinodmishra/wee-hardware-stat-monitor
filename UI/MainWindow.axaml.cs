@@ -32,6 +32,7 @@ public sealed partial class MainWindow : FAAppWindow
 
     private readonly Func<bool, Task> _restartAsAdministrator;
     private bool _isAsking;
+    private bool _isSetupOpen;
 
     /// <param name="viewModel">What to show.</param>
     /// <param name="restartAsAdministrator">Restarts the app. The argument tells whether to open the setup after that.</param>
@@ -69,7 +70,7 @@ public sealed partial class MainWindow : FAAppWindow
                 CloseButtonText = "Cancel",
                 DefaultButton = FAContentDialogButton.Primary
             };
-            var answer = await question.ShowAsync(this);
+            var answer = await question.ShowAsync(FindTopWindow());
             _isAsking = false;
 
             if (answer == FAContentDialogResult.Secondary)
@@ -88,11 +89,7 @@ public sealed partial class MainWindow : FAAppWindow
 
     /// <summary>Opens the setup as soon as this window is visible.</summary>
     /// <param name="replace">Whether to also change the stats that already have a sensor.</param>
-    public void OpenSetup(bool replace) => Dispatcher.UIThread.Post(() => _ = ShowNotMovedAsync("The setup"), DispatcherPriority.Background);
-
-    /// <summary>Stands in for the windows that are still in WPF.</summary>
-    public Task ShowNotMovedAsync(string window) =>
-        new FAContentDialog { Title = window, Content = "This isn't moved to the new window yet.", CloseButtonText = "OK" }.ShowAsync(this);
+    public void OpenSetup(bool replace) => Dispatcher.UIThread.Post(() => _ = ShowSetupAsync(replace), DispatcherPriority.Background);
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
@@ -106,13 +103,44 @@ public sealed partial class MainWindow : FAAppWindow
         base.OnClosing(e);
     }
 
+    private async Task ShowSetupAsync(bool replace)
+    {
+        if (_isSetupOpen || !IsVisible)
+            return;
+
+        _isSetupOpen = true;
+        var setup = new SetupWindow(ViewModel.Engine, ViewModel.Port, ViewModel.StartWithWindows);
+        await setup.ShowDialog(this);
+        _isSetupOpen = false;
+
+        if (setup.Result != null)
+        {
+            ViewModel.ApplySetup(setup.Result, replace);
+            ShowPage(0);
+        }
+        else if (setup.NeedsRestart)
+        {
+            await _restartAsAdministrator(true);
+        }
+    }
+
+    /// <summary>The one that can be used now, as this window can't while another one is open in front of it.</summary>
+    private Window FindTopWindow()
+    {
+        Window window = this;
+        while (window.OwnedWindows.Count > 0)
+            window = window.OwnedWindows[^1];
+        return window;
+    }
+
     private void ShowPage(int index) => Navigation.SelectedItem = Navigation.MenuItems[index];
 
     private void OnNavigate(object sender, FANavigationViewSelectionChangedEventArgs e)
     {
-        Stats.IsVisible = Navigation.MenuItems.IndexOf(e.SelectedItem) == 0;
-        NotMoved.IsVisible = !Stats.IsVisible;
-        NotMovedTitle.Text = (e.SelectedItem as FANavigationViewItem)?.Content as string;
+        Control[] pages = [Stats, Connection, Firmware, Options];
+        var index = Navigation.MenuItems.IndexOf(e.SelectedItem);
+        for (var i = 0; i < pages.Length; i++)
+            pages[i].IsVisible = i == index;
     }
 
     private void OnTogglePause(object sender, RoutedEventArgs e) => ViewModel.TogglePause();

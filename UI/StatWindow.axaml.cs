@@ -20,19 +20,27 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Threading;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
-using Wpf.Ui.Controls;
+using FluentAvalonia.UI.Windowing;
 using WeeHardwareStatMonitor.Models;
 using WeeHardwareStatMonitor.Services;
 using WeeHardwareStatMonitor.Sources;
 
 namespace WeeHardwareStatMonitor.UI;
 
+/// <summary>A line in the list of sensors. Has to be an object of its own to be editable.</summary>
+public sealed partial class SourceEntry : ObservableObject
+{
+    [ObservableProperty]
+    private string _text = "";
+}
+
 /// <summary>Edits one stat, with a live preview of its value.</summary>
-public partial class StatWindow : FluentWindow
+public sealed partial class StatWindow : FAAppWindow
 {
     private readonly MonitorEngine _engine;
     private readonly DisplayField _field;
@@ -53,7 +61,7 @@ public partial class StatWindow : FluentWindow
         _sources = new ObservableCollection<SourceEntry>(stat.Sources.Select(s => new SourceEntry { Text = s }));
 
         InitializeComponent();
-        Title = Bar.Title = field?.Label ?? (stat.Name.Length == 0 ? "Add stat" : $"Edit {stat.Name}");
+        Title = field?.Label ?? (stat.Name.Length == 0 ? "Add stat" : $"Edit {stat.Name}");
         StatName.Text = stat.Name;
         Sources.ItemsSource = _sources;
         DecimalPlaces.Value = stat.DecimalPlaces;
@@ -61,9 +69,8 @@ public partial class StatWindow : FluentWindow
         SelectFunction(stat.Function);
 
         // The display already decided these
-        var visibility = field == null ? Visibility.Visible : Visibility.Collapsed;
-        NameTitle.Visibility = StatName.Visibility = DecimalPlacesArea.Visibility = visibility;
-        FunctionArea.Visibility = field is { DecimalPlaces: null } ? Visibility.Collapsed : Visibility.Visible;
+        NameArea.IsVisible = DecimalPlacesArea.IsVisible = field == null;
+        FunctionArea.IsVisible = field is not { DecimalPlaces: null };
 
         _previewTimer.Tick += (_, _) => ShowPreview();
         Loaded += (_, _) =>
@@ -78,11 +85,13 @@ public partial class StatWindow : FluentWindow
     /// <summary>The stat as edited.</summary>
     public StatSettings Stat => new()
     {
-        Name = StatName.Text.Trim(),
-        Sources = _sources.Select(s => s.Text.Trim()).Where(s => s.Length > 0).ToList(),
+        Name = StatName.Text?.Trim() ?? "",
+        Sources = _sources.Select(s => s.Text?.Trim() ?? "").Where(s => s.Length > 0).ToList(),
         Function = (Function.SelectedItem as FunctionChoice)?.Function ?? StatFunction.First,
-        DecimalPlaces = (int)(DecimalPlaces.Value ?? 0)
+        DecimalPlaces = (int)DecimalPlaces.Value
     };
+
+    private void OnCancel(object sender, RoutedEventArgs e) => Close(false);
 
     private void OnOk(object sender, RoutedEventArgs e)
     {
@@ -93,13 +102,13 @@ public partial class StatWindow : FluentWindow
 
         Problem.Text = string.Join("\n", problems);
         if (problems.Count == 0)
-            DialogResult = true;
+            Close(true);
     }
 
-    private void OnAddSource(object sender, RoutedEventArgs e)
+    private async void OnAddSource(object sender, RoutedEventArgs e)
     {
-        var window = new SensorWindow(_engine) { Owner = this };
-        if (window.ShowDialog() != true)
+        var window = new SensorWindow(_engine);
+        if (!await window.ShowDialog<bool>(this))
             return;
 
         _sources.Add(new SourceEntry { Text = string.Join(SensorSelector.Separator, window.Sensors) });
@@ -116,7 +125,7 @@ public partial class StatWindow : FluentWindow
 
     private void OnFunctionChanged(object sender, SelectionChangedEventArgs e) => ShowPreview();
 
-    private static SourceEntry GetEntry(object sender) => (SourceEntry)((FrameworkElement)sender).DataContext;
+    private static SourceEntry GetEntry(object sender) => (SourceEntry)((StyledElement)sender).DataContext;
 
     private void MoveSource(SourceEntry entry, int offset)
     {
@@ -156,13 +165,6 @@ public partial class StatWindow : FluentWindow
         }
     }
 
-    /// <summary>A line in the list of sensors. Has to be an object of its own to be editable.</summary>
-    private sealed partial class SourceEntry : ObservableObject
-    {
-        [ObservableProperty]
-        private string _text = "";
-    }
-
     private sealed record FunctionChoice(StatFunction Function, string Text)
     {
         public static readonly IReadOnlyList<FunctionChoice> All =
@@ -174,5 +176,8 @@ public partial class StatWindow : FluentWindow
             new(StatFunction.Sum, "Sum"),
             new(StatFunction.Label, "Send the name instead of the value")
         ];
+
+        // What the list shows
+        public override string ToString() => Text;
     }
 }

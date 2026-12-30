@@ -132,12 +132,14 @@ public sealed partial class FirmwareViewModel : ObservableObject
 
     public void ListTargets()
     {
-        // Clearing the list would also clear the one that is selected
+        // The box empties itself when what is in it leaves the list, but it may only be unplugged for now
+        var target = Target;
         var targets = FirmwareFlasher.FindTargets();
         foreach (var gone in Targets.Except(targets).ToList())
             Targets.Remove(gone);
         foreach (var added in targets.Except(Targets).ToList())
             Targets.Add(added);
+        Target = target;
     }
 
     /// <returns>The port that the display has now, or null if it wasn't flashed or the port isn't known.</returns>

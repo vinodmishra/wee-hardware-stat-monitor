@@ -3,13 +3,12 @@
                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                        xmlns:windowing="using:FluentAvalonia.UI.Windowing"
                        xmlns:ui="using:FluentAvalonia.UI.Controls"
-                       xmlns:icons="using:FluentIcons.Avalonia.Fluent"
                        xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
                        xmlns:local="using:WeeHardwareStatMonitor.UI"
                        x:DataType="local:MainViewModel"
                        Title="Wee Hardware Stat Monitor"
                        Icon="/WeeHardwareStatMonitor.ico"
-                       Width="1060" Height="780" MinWidth="820" MinHeight="560"
+                       Width="1060" Height="780" MinWidth="900" MinHeight="560"
                        WindowStartupLocation="CenterScreen"
                        Background="Transparent" TransparencyLevelHint="Mica">
     <windowing:FAAppWindow.Styles>
@@ -52,14 +51,8 @@
                         </DockPanel>
                         <Button HorizontalAlignment="Stretch" Click="OnTogglePause" ToolTip.Tip="Pausing frees the COM port for other programs">
                             <Panel>
-                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsPaused}">
-                                    <icons:SymbolIcon Symbol="Pause" FontSize="16" />
-                                    <TextBlock Text="Pause" />
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsPaused}">
-                                    <icons:SymbolIcon Symbol="Play" FontSize="16" />
-                                    <TextBlock Text="Resume" />
-                                </StackPanel>
+                                <local:IconLabel Symbol="Pause" Text="Pause" IsVisible="{Binding !IsPaused}" />
+                                <local:IconLabel Symbol="Play" Text="Resume" IsVisible="{Binding IsPaused}" />
                             </Panel>
                         </Button>
                     </StackPanel>
@@ -96,11 +89,9 @@
 
                 <Panel>
                     <local:StatsPage x:Name="Stats" />
-                    <!-- Stands in for the pages that are still in WPF -->
-                    <StackPanel x:Name="NotMoved" Margin="28,8" IsVisible="False">
-                        <TextBlock x:Name="NotMovedTitle" Classes="pageTitle" />
-                        <TextBlock Text="This page isn't moved to the new window yet." Classes="caption" />
-                    </StackPanel>
+                    <local:ConnectionPage x:Name="Connection" />
+                    <local:FirmwarePage x:Name="Firmware" DataContext="{Binding Firmware}" />
+                    <local:OptionsPage x:Name="Options" />
                 </Panel>
             </DockPanel>
         </ui:FANavigationView>

@@ -16,17 +16,18 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using WeeHardwareStatMonitor.Models;
 
 namespace WeeHardwareStatMonitor.UI;
 
 public sealed partial class StatsPage : UserControl
 {
-    private const string StatWindow = "The window for the sensors of a stat";
-
     public StatsPage()
     {
         InitializeComponent();
@@ -37,7 +38,12 @@ public sealed partial class StatsPage : UserControl
     private MainViewModel ViewModel => (MainViewModel)DataContext;
     private MainWindow Window => (MainWindow)TopLevel.GetTopLevel(this);
 
-    private async void OnAdd(object sender, RoutedEventArgs e) => await Window.ShowNotMovedAsync(StatWindow);
+    private async void OnAdd(object sender, RoutedEventArgs e)
+    {
+        if (await EditAsync(new StatSettings(), null) is { } stat)
+            ViewModel.AddStat(stat);
+        FocusSelected();
+    }
 
     private void OnFindSensors(object sender, RoutedEventArgs e) => Window.OpenSetup(false);
 
@@ -94,7 +100,16 @@ public sealed partial class StatsPage : UserControl
 
     private async void EditSelected()
     {
-        if (ViewModel.SelectedStat != null)
-            await Window.ShowNotMovedAsync(StatWindow);
+        if (ViewModel.SelectedStat != null && await EditAsync(ViewModel.SelectedStat.Settings, ViewModel.SelectedStat.Field) is { } stat)
+            ViewModel.ReplaceSelectedStat(stat);
+        FocusSelected();
+    }
+
+    /// <returns>Null if it was cancelled.</returns>
+    private async Task<StatSettings> EditAsync(StatSettings stat, DisplayField field)
+    {
+        var otherNames = ViewModel.Stats.Select(s => s.Settings).Where(s => s != stat).Select(s => s.Name);
+        var window = new StatWindow(ViewModel.Engine, stat, field, otherNames);
+        return await window.ShowDialog<bool>(Window) ? window.Stat : null;
     }
 }
