@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <AvaloniaResource Include="WeeHardwareStatMonitor.ico" />
+    <!-- What is connected where on Gigabyte boards, for lm-sensors -->
+    <EmbeddedResource Include="Sources\Boards\*.conf" LogicalName="%(Filename)%(Extension)" />
     <!-- The app compiles it with the user's choices -->
     <Content Include="firmware\**\*.h;firmware\**\*.cpp;firmware\firmware.ino;firmware\options.json;firmware\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

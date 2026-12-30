@@ -92,7 +92,7 @@ The app now lives next to the clock. Click its icon to open the window.
 
 ## License
 
-Wee Hardware Stat Monitor is licensed under the [GNU General Public License, version 2](LICENSE). The LibreHardwareMonitor library is licensed under the Mozilla Public License 2.0. Avalonia, FluentAvalonia, FluentIcons and the MVVM Toolkit are licensed under MIT.
+Wee Hardware Stat Monitor is licensed under the [GNU General Public License, version 2](LICENSE). The LibreHardwareMonitor library is licensed under the Mozilla Public License 2.0. Avalonia, FluentAvalonia, FluentIcons and the MVVM Toolkit are licensed under MIT. The names of the sensors on Gigabyte boards come from the [it87 driver](https://github.com/frankcrawford/it87), which is licensed under the GNU General Public License, version 2.
 
 ---
 

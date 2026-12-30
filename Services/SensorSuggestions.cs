@@ -83,7 +83,7 @@ public static class SensorSuggestions
         new("RA", StatFunction.First, System("MemoryAvailable"), Lhm("/ram/data/1")),
         new("EDS", StatFunction.Max, System("Network/*/Download") with { Combined = "Network/*/Download" }, Lhm("/nic/*/throughput/8") with { Combined = "/nic/*/throughput/8" }),
         new("EUS", StatFunction.Max, System("Network/*/Upload") with { Combined = "Network/*/Upload" }, Lhm("/nic/*/throughput/7") with { Combined = "/nic/*/throughput/7" }),
-        new("OSDT", StatFunction.First, Argus("DiskTemperature/*", @"\bC:"), LmSensors("nvme-*/temp1", Regex.Escape(LmSensorsSource.SystemDriveMark) + "$"))
+        new("OSDT", StatFunction.First, Argus("DiskTemperature/*", @"\bC:"), LmSensors("nvme-*/temp1", Regex.Escape(LmSensorsNames.SystemDriveMark) + "$"))
     ];
 
     /// <param name="fields">What the display needs. Fields with a key that isn't known here are left out.</param>

@@ -36,6 +36,11 @@ Avalonia's build step sends usage data, unless `AVALONIA_TELEMETRY_OPTOUT=1` is 
 
 Classes that only work on Windows have `[SupportedOSPlatform("windows")]`, so the build warns when Linux could get there. It doesn't warn about LibreHardwareMonitor's library, which isn't there on Linux at all: only `LibreHardwareMonitorSource` can use it.
 
+## Names of Gigabyte boards
+`Sources/Boards` has what is connected where on Gigabyte boards, for `LmSensorsNames`. They are unchanged copies of [the files that come with the it87 driver](https://github.com/frankcrawford/it87/tree/master/Sensors%20configs/Gigabyte/configs), from commit `2e5bc46`. To add newer boards, replace them with the latest ones. A mistake in them is best reported there, so everyone gets the correction.
+
+The app only uses their `label` and `compute` lines, and only for sensors that have no name yet. It doesn't hide what they `ignore`, as someone may already have chosen that. The files for X299 boards aren't included, as those also depend on the processor.
+
 ## Releasing
 Every push to main builds the installer and the version for Linux on GitHub, and publishes them as a release.
 

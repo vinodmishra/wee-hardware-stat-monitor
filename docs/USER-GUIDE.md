@@ -74,6 +74,15 @@ Loads, clocks, memory and network speeds come from Linux itself. An NVIDIA card 
 
 Temperatures, fans and voltages come from lm-sensors. Install the package `lm-sensors`, which is called `lm_sensors` on Fedora and Arch. The app shows what the command `sensors` shows, so if a fan is missing there, its driver isn't loaded. The app never looks for chips or loads drivers itself, as that can make the sensors of some Gigabyte boards stop responding.
 
+lm-sensors often doesn't know what a sensor belongs to, and calls it `temp3` or `fan2`. The app shows the model of a drive instead of its address. For many Gigabyte boards it also knows what is connected where, and shows the names that are printed on the board, such as `SYS_FAN1`. That needs the [it87 driver of frankcrawford](https://github.com/frankcrawford/it87), which adds the code of the board to the name of the chip, as in `it8689_800a090a`.
+
+On other boards you can name the sensors yourself. The manual of the board and the fan speeds in its BIOS help to find out which is which. Put the names in a file such as `/etc/sensors.d/my-board.conf`, with what the command `sensors` calls the chip. The app shows them too:
+
+```
+chip "nct6798-isa-0290"
+    label fan2 "Front fans"
+```
+
 The setup doesn't find these by itself:
 - **CPU power**, as only root can read it
 - **The speed of an NVIDIA fan in RPM**, as the driver only tells it in %

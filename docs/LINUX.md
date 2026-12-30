@@ -30,7 +30,7 @@ What is left to make the app run on Linux. This file goes away once the branch `
 ### 2. Sensors
 New sources can extend `SnapshotSensorSource`. Their names may only have the letters a to z, because of how `SensorSelector` splits them.
 
-- [x] `lmsensors`: runs `sensors -j`. Use the chip and the start of the value's name as the id, such as `k10temp-pci-00c3/temp1`, and the name lm-sensors shows as the label, as people can change that one. `temp` is in °C, `fan` in RPM, `in` in V and `power` in W.
+- [x] `lmsensors`: runs `sensors -j`. Use the chip and the start of the value's name as the id, such as `k10temp-pci-00c3/temp1`, and the name lm-sensors shows as the label, as people can change that one. `LmSensorsNames` finds a better one if there is only the driver's `temp1`. `temp` is in °C, `fan` in RPM, `in` in V and `power` in W.
 - [x] `nvidia`: runs `nvidia-smi --query-gpu=… --format=csv,noheader,nounits`, as NVIDIA's own driver isn't in lm-sensors.
 - [x] `system`: what Linux itself knows, from `/proc` and `/sys`.
 - [x] Give up on a program that doesn't answer within two seconds, so the other stats still get sent, and try it again after 30.
