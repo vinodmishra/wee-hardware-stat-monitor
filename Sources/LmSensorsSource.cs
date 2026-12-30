@@ -16,6 +16,7 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
@@ -49,7 +50,11 @@ public sealed partial class LmSensorsSource() : CommandSensorSource(
             using var document = JsonDocument.Parse(output, new JsonDocumentOptions { AllowTrailingCommas = true });
             var chips = document.RootElement.EnumerateObject().ToList();
             var groups = _names.GetGroups(chips.Select(c => c.Name));
-            return chips.SelectMany(c => Read(c, groups[c.Name])).ToList();
+
+            // lm-sensors has the RAM modules in any order
+            return chips.GroupBy(c => groups[c.Name])
+                        .SelectMany(g => g.OrderBy(c => c.Name, StringComparer.Ordinal).SelectMany(c => Read(c, g.Key)))
+                        .ToList();
         }
         catch (JsonException ex)
         {

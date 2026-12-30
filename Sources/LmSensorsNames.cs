@@ -35,6 +35,8 @@ public sealed partial class LmSensorsNames
     /// <summary>Added to the name of the temperature of the drive that Linux is on.</summary>
     public const string SystemDriveMark = " (system drive)";
 
+    private const string Ram = "RAM";
+
     private static readonly Dictionary<string, string> Types = new()
     {
         ["temp"] = "Temperature", ["fan"] = "Fan", ["in"] = "Voltage", ["power"] = "Power", ["curr"] = "Current"
@@ -49,12 +51,18 @@ public sealed partial class LmSensorsNames
     private readonly Dictionary<string, Chip> _chips = [];
     private readonly Lazy<string> _systemDrive = new(FindSystemDrive);
 
-    /// <returns>A name for each chip. No two are the same, so their sensors don't get mixed up.</returns>
-    public Dictionary<string, string> GetGroups(IEnumerable<string> chips) =>
-        chips.Distinct()
-             .GroupBy(c => GetChip(c).Name)
-             .SelectMany(g => g.Select(c => (Chip: c, Group: g.Count() == 1 || g.Key == c ? g.Key : $"{g.Key} ({c})")))
-             .ToDictionary(c => c.Chip, c => c.Group);
+    // Each has a chip of its own
+    private List<string> _ramModules = [];
+
+    /// <summary>Has to come before <see cref="Describe" />, which numbers the RAM modules.</summary>
+    /// <returns>A name for each chip. Only RAM modules share theirs, so the sensors of others don't get mixed up.</returns>
+    public Dictionary<string, string> GetGroups(IEnumerable<string> chips)
+    {
+        var groups = chips.Distinct().GroupBy(c => GetChip(c).Name).ToList();
+        _ramModules = groups.Where(g => g.Key == Ram).SelectMany(g => g).Order(StringComparer.Ordinal).ToList();
+        return groups.SelectMany(g => g.Select(c => (Chip: c, Group: g.Count() == 1 || g.Key == c || g.Key == Ram ? g.Key : $"{g.Key} ({c})")))
+                     .ToDictionary(c => c.Chip, c => c.Group);
+    }
 
     /// <param name="chip">What lm-sensors calls the chip, such as nvme-pci-0100.</param>
     /// <param name="id">What the driver calls the sensor, such as temp1.</param>
@@ -68,6 +76,10 @@ public sealed partial class LmSensorsNames
         // Who gave it a name in the settings of lm-sensors also corrected the value there
         if (name != id)
             return (name, 1);
+
+        var module = _ramModules.IndexOf(chip);
+        if (module >= 0)
+            return ($"Module {module + 1}", 1);
 
         var known = GetChip(chip);
         if (known.Labels.TryGetValue(id, out var label))
@@ -92,7 +104,7 @@ public sealed partial class LmSensorsNames
             "nvme" or "drivetemp" => FindDriveModel(chip),
             "k10temp" or "zenpower" or "fam15h_power" or "coretemp" => "Processor",
             "amdgpu" or "radeon" or "nouveau" or "i915" or "xe" => "Graphics card",
-            "spd5118" or "jc42" => "Memory module",
+            "spd5118" or "jc42" => Ram,
             "acpitz" => "ACPI",
             _ when WiFi().IsMatch(driver) => "Wi-Fi",
             _ when bus == "isa" => $"Motherboard ({(board.Success ? driver[..board.Index] : driver)})",

@@ -83,6 +83,12 @@ chip "nct6798-isa-0290"
     label fan2 "Front fans"
 ```
 
+RAM temperatures need the driver of their sensors. For DDR5 that is `spd5118`, which Linux usually loads by itself. For DDR4 it is `jc42`, and `sudo modprobe jc42` loads it until the next restart. If `sensors` shows a `jc42` chip after that, load it at every start:
+
+```
+echo jc42 | sudo tee /etc/modules-load.d/jc42.conf
+```
+
 Linux only tells root how much power the CPU uses, as exact values can help malicious programs to guess secrets. The installer lets your account read it too, which is why it asks for your password. Other programs that you run can read it then as well. Without the password everything else still works, and uninstalling the app takes the right away again.
 
 The setup doesn't find these by itself:
