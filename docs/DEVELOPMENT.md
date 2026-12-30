@@ -39,4 +39,12 @@ Classes that only work on Windows have `[SupportedOSPlatform("windows")]`, so th
 ## Releasing
 Every push to main builds the installer and the version for Linux on GitHub, and publishes them as a release.
 
-[GitVersion](https://gitversion.net/) chooses the version, which is the last one with its third number one higher. Put `+semver: minor` or `+semver: major` in a commit message to raise the second or first number instead.
+[GitVersion](https://gitversion.net/) chooses the version from how the commit messages since the last release start:
+
+| Commit message | For | Version after 0.7.2 |
+| --- | --- | --- |
+| `feat: read sensors on Linux` | Something new for the people who use the app | 0.8.0 |
+| `fix: find the port again after sleep` | Something that didn't work as it should | 0.7.3 |
+| `docs:`, `ci:`, `refactor:` and so on | Everything else | 0.7.3 |
+
+Several commits in one push make one release, and a single `feat:` is enough for the middle number. That also counts in a branch that is merged. If GitHub squashes a pull request into one commit, its title has to start this way. Put `+semver: major` in a commit message to raise the first number.
