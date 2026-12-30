@@ -6,15 +6,16 @@
 - [Argus Monitor](#argus-monitor)
 - [LibreHardwareMonitor](#librehardwaremonitor)
 - [HWiNFO](#hwinfo)
+- [Linux](#linux)
 - [Older firmware and your own output](#older-firmware-and-your-own-output)
 - [Files and uninstalling](#files-and-uninstalling)
 
 ## Setup
-The first time, a short setup asks your display what it needs, asks you where the values should come from, and finds the sensors. Argus Monitor and HWiNFO are optional, as LibreHardwareMonitor is built in.
+The first time, a short setup asks your display what it needs, asks you where the values should come from, and finds the sensors. On Windows, Argus Monitor and HWiNFO are optional, as LibreHardwareMonitor is built in. [Linux](#linux) has other sources.
 
 A new board has no firmware yet and can't answer. Close the setup with *Not now*, [flash it](#flashing-a-display), and press *Run the setup again* on the *Options* page.
 
-The app lives next to the clock. Click its icon to open the window. *Pause* frees the COM port for other programs.
+The app lives next to the clock. Click its icon to open the window. *Pause* frees the port for other programs.
 
 ## Flashing a display
 The *Firmware* page makes the program for your display and puts it on the board. Choose your board, display, layout and start screen, and press *Flash*. This replaces the firmware that is on the board now.
@@ -41,6 +42,9 @@ Every value the display needs can have one or more sensors. The first sensor wit
 | LibreHardwareMonitor | `lhm:` and its sensor id | `lhm:/gpu-nvidia/0/temperature/0` |
 | HWiNFO | `hwinfo:sensor name\|reading name` | `hwinfo:CPU [#0]: AMD Ryzen 9 5900X\|Total CPU Usage` |
 | Windows | `system:CpuName` | |
+| lm-sensors | `lmsensors:chip/value` | `lmsensors:k10temp-pci-00c3/temp1` |
+| NVIDIA, on Linux | `nvidia:card/value` | `nvidia:0/temperature.gpu` |
+| Linux | `system:` and its name | `system:CpuLoad` |
 
 *Find sensors* looks for the ones that are missing, and *Run the setup again* on the *Options* page looks for all of them again. The app remembers the sensors when you connect another display.
 
@@ -59,6 +63,26 @@ Motherboard sensors are off by default. Polling the ITE (IT87xx) chips on Gigaby
 2. In "Configure Sensors", go to "HWiNFO Gadget" and check "Enable reporting to Gadget".
 3. Check "Report value in Gadget" for every reading you want to use.
 
+## Linux
+Loads, clocks, memory and network speeds come from Linux itself. An NVIDIA card is read with `nvidia-smi`, which comes with NVIDIA's own driver. The app doesn't need root.
+
+Temperatures, fans and voltages come from lm-sensors. Install the package `lm-sensors`, which is called `lm_sensors` on Fedora and Arch. The app shows what the command `sensors` shows, so if a fan is missing there, its driver isn't loaded. The app never looks for chips or loads drivers itself, as that can make the sensors of some Gigabyte boards stop responding.
+
+The setup doesn't find these by itself:
+- **CPU power**, as only root can read it
+- **The speed of an NVIDIA fan in RPM**, as the driver only tells it in %
+- **AMD cards**. Their temperature, fan and power are in lm-sensors, so you can choose them yourself
+
+Flashing an ESP32, ESP8266 or Raspberry Pi Pico needs Python, which most distributions already have.
+
+If the app says that you don't have the rights to use the port, add yourself to the group it names, then log out and in again:
+
+```
+sudo usermod -aG dialout $USER
+```
+
+GNOME only shows the icon next to the clock with an extension, such as [AppIndicator](https://extensions.gnome.org/extension/615/appindicator-support/). Without it, start the app again to get its window back.
+
 ## Older firmware and your own output
 A display with older firmware can't tell what it needs. Add its stats yourself, with the names it expects. It gets all of them as `Name1:Value1#Name2:Value2#|`, and a stat without a value as 0. The baud rate on the *Connection* page only matters for these displays.
 
@@ -67,6 +91,6 @@ With *Use my own output format* on the *Options* page a line can be anything. Pu
 You can also write your own firmware: [PROTOCOL.md](../PROTOCOL.md) tells what it has to send and receive.
 
 ## Files and uninstalling
-Settings and a small log are in `%AppData%\WeeHardwareStatMonitor`. They stay when you uninstall the app.
+Settings and a small log are in `%AppData%\WeeHardwareStatMonitor`. They stay when you uninstall the app. On Linux they are in `~/.config/WeeHardwareStatMonitor`, and the compilers in `~/.local/share/WeeStats`.
 
-The compilers are in `%LocalAppData%\WeeStats`, as some of them need a short path. While the app runs as administrator it has its own in its program folder, so other programs can't replace what runs with these rights. Uninstalling deletes both.
+On Windows the compilers are in `%LocalAppData%\WeeStats`, as some of them need a short path. While the app runs as administrator it has its own in its program folder, so other programs can't replace what runs with these rights. Uninstalling deletes both.

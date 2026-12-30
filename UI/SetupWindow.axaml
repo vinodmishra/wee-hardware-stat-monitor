@@ -5,11 +5,12 @@
                        xmlns:ui="using:FluentAvalonia.UI.Controls"
                        xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
                        xmlns:local="using:WeeHardwareStatMonitor.UI"
+                       xmlns:services="using:WeeHardwareStatMonitor.Services"
                        Title="Set up"
                        Icon="/WeeHardwareStatMonitor.ico"
                        Width="680" Height="700" MinWidth="560" MinHeight="560"
                        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ShowAsDialog="True"
-                       Background="Transparent" TransparencyLevelHint="Mica">
+                       Background="{OnPlatform Default={DynamicResource SolidBackgroundFillColorBaseBrush}, Windows=Transparent}" TransparencyLevelHint="Mica">
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Padding="24,14" BorderThickness="0,1,0,0"
                 Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
@@ -67,19 +68,20 @@
 
                 <TextBlock Text="Display" Classes="sectionTitle" />
                 <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}"
-                                       Header="COM port" Description="Where the display is connected">
+                                       Header="{x:Static services:SystemIntegration.PortName}" Description="Where the display is connected">
                     <ui:FASettingsExpander.Footer>
                         <ComboBox x:Name="Port" Width="150" IsEditable="True" DropDownOpened="OnPortsOpened" />
                     </ui:FASettingsExpander.Footer>
                 </ui:FASettingsExpander>
 
                 <TextBlock Text="Starting" Classes="sectionTitle" />
-                <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Power}" Header="Start with Windows">
+                <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Power}" Header="{x:Static services:SystemIntegration.AutostartName}">
                     <ui:FASettingsExpander.Footer>
-                        <ToggleSwitch x:Name="StartWithWindows" />
+                        <ToggleSwitch x:Name="StartWithSystem" />
                     </ui:FASettingsExpander.Footer>
                 </ui:FASettingsExpander>
                 <ui:FASettingsExpander x:Name="AdministratorCard" Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Shield}" Header="Run as administrator"
+                                       IsVisible="{x:Static services:SystemIntegration.IsWindows}"
                                        Description="LibreHardwareMonitor needs this for the CPU temperature, clock and power">
                     <ui:FASettingsExpander.Footer>
                         <ToggleSwitch x:Name="RunAsAdministrator" IsCheckedChanged="OnAdministratorChanged" />

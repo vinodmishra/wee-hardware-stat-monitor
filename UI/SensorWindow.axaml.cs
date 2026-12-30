@@ -124,7 +124,7 @@ public sealed partial class SensorWindow : FAAppWindow
         {
             sensors = await _engine.ListSensorsAsync(source);
             message = "Select several with Ctrl or Shift to combine them, for example into the highest one.";
-            if (source.Name == SourceNames.LibreHardwareMonitor && !WindowsIntegration.IsAdministrator)
+            if (source.Name == SourceNames.LibreHardwareMonitor && SystemIntegration.CanBecomeAdministrator)
                 message += " CPU, drive and RAM temperatures only show up when running as administrator.";
         }
         catch (Exception ex)

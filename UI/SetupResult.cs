@@ -25,4 +25,4 @@ namespace WeeHardwareStatMonitor.UI;
 /// <summary>What was chosen in the setup.</summary>
 /// <param name="Display">The display that was found, or null.</param>
 /// <param name="Stats">The sensors that were found for it.</param>
-public sealed record SetupResult(DisplayInfo Display, IReadOnlyList<StatSettings> Stats, string Port, bool StartWithWindows, bool RunAsAdministrator);
+public sealed record SetupResult(DisplayInfo Display, IReadOnlyList<StatSettings> Stats, string Port, bool StartWithSystem, bool RunAsAdministrator);

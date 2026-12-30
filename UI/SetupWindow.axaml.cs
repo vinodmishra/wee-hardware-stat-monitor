@@ -24,7 +24,6 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using FluentAvalonia.UI.Windowing;
-using LibreHardwareMonitor.PawnIo;
 using WeeHardwareStatMonitor.Models;
 using WeeHardwareStatMonitor.Services;
 using WeeHardwareStatMonitor.Sources;
@@ -43,14 +42,14 @@ public sealed partial class SetupWindow : FAAppWindow
     // Asks once more before going on without a display
     private bool _canSkipDisplay;
 
-    public SetupWindow(MonitorEngine engine, string port, bool startWithWindows)
+    public SetupWindow(MonitorEngine engine, string port, bool startWithSystem)
     {
         _engine = engine;
         InitializeComponent();
 
         ListPorts();
         Port.Text = string.IsNullOrEmpty(port) && Port.Items.Count == 1 ? (string)Port.Items[0] : port;
-        StartWithWindows.IsChecked = startWithWindows;
+        StartWithSystem.IsChecked = startWithSystem;
         Port.PropertyChanged += (_, e) =>
         {
             // What it said was about the port before this one
@@ -71,24 +70,34 @@ public sealed partial class SetupWindow : FAAppWindow
     private bool IsLibreHardwareMonitorSelected => Selected?.Source.Name == SourceNames.LibreHardwareMonitor;
 
     // Without the rights the sensors that need them can't be found
-    private bool HasToRestart => IsLibreHardwareMonitorSelected && RunAsAdministrator.IsChecked == true && !WindowsIntegration.IsAdministrator;
+    private bool HasToRestart => IsLibreHardwareMonitorSelected && RunAsAdministrator.IsChecked == true && SystemIntegration.CanBecomeAdministrator;
 
     private async Task FindSourcesAsync()
     {
         SetBusy("Looking for sensors…");
-        var choices = new List<SourceChoice>
-        {
-            await CheckAsync(SourceNames.Argus, "Best for fans and board temperatures.", "Start Argus Monitor and turn on the data API in its settings."),
-            await CheckAsync(SourceNames.HWiNFO, "Uses the readings HWiNFO reports to its gadget.", "Start HWiNFO and turn on reporting to its gadget."),
-            new(GetSource(SourceNames.LibreHardwareMonitor), "Built in, so no other program is needed.", "Always available", true)
-        };
+        List<SourceChoice> choices = SystemIntegration.IsWindows
+            ?
+            [
+                await CheckAsync(SourceNames.Argus, "Best for fans and board temperatures.", "Start Argus Monitor and turn on the data API in its settings."),
+                await CheckAsync(SourceNames.HWiNFO, "Uses the readings HWiNFO reports to its gadget.", "Start HWiNFO and turn on reporting to its gadget."),
+                new(GetSource(SourceNames.LibreHardwareMonitor), "Built in, so no other program is needed.", "Always available", true)
+            ]
+            :
+            [
+                await CheckAsync(
+                    SourceNames.LmSensors, "Has the temperatures of the CPU and the drives. The rest comes from Linux itself, and from the driver of an NVIDIA card."),
+                new(GetSource(SourceNames.System), "Built in, but only an NVIDIA card has a temperature.", "Always available", true)
+            ];
 
         Sources.ItemsSource = choices;
         Sources.SelectedItem = choices.First(c => c.IsAvailable);
         SetBusy(null);
     }
 
-    private async Task<SourceChoice> CheckAsync(string name, string description, string howToEnable)
+    /// <param name="name">Name of the source.</param>
+    /// <param name="description">What it is good for.</param>
+    /// <param name="howToEnable">What to do if it isn't there, or null if the source tells that itself.</param>
+    private async Task<SourceChoice> CheckAsync(string name, string description, string howToEnable = null)
     {
         var source = GetSource(name);
         try
@@ -97,12 +106,12 @@ public sealed partial class SetupWindow : FAAppWindow
             if (sensors.Count > 0)
                 return new SourceChoice(source, description, $"Running, {sensors.Count} sensors", true);
         }
-        catch (SensorSourceException)
+        catch (SensorSourceException ex)
         {
-            // Not running, which is what the text says
+            howToEnable ??= ex.Message;
         }
 
-        return new SourceChoice(source, howToEnable, "Not found", false);
+        return new SourceChoice(source, howToEnable ?? "It has no sensors.", "Not found", false);
     }
 
     private ISensorSource GetSource(string name) => _engine.Sources.First(s => s.Name == name);
@@ -110,7 +119,7 @@ public sealed partial class SetupWindow : FAAppWindow
     private void OnSourceChanged(object sender, SelectionChangedEventArgs e)
     {
         AdministratorCard.IsVisible = IsLibreHardwareMonitorSelected;
-        DriverHint.IsVisible = IsLibreHardwareMonitorSelected && !PawnIo.IsInstalled;
+        DriverHint.IsVisible = OperatingSystem.IsWindows() && IsLibreHardwareMonitorSelected && !LibreHardwareMonitorSource.IsDriverInstalled;
         RunAsAdministrator.IsChecked = IsLibreHardwareMonitorSelected;
         UpdateFinish();
     }
@@ -170,7 +179,7 @@ public sealed partial class SetupWindow : FAAppWindow
                 stats = SensorSuggestions.Create(display.Fields, main, await ReadSensorsAsync(main));
             }
 
-            Result = new SetupResult(display, stats, port, StartWithWindows.IsChecked == true, RunAsAdministrator.IsChecked == true);
+            Result = new SetupResult(display, stats, port, StartWithSystem.IsChecked == true, RunAsAdministrator.IsChecked == true);
         }
         catch (Exception ex)
         {
@@ -186,6 +195,9 @@ public sealed partial class SetupWindow : FAAppWindow
 
     private async Task<Dictionary<string, IReadOnlyList<SensorReading>>> ReadSensorsAsync(string main)
     {
+        if (!SystemIntegration.IsWindows)
+            return await ReadLinuxSensorsAsync(main);
+
         var selectors = main == SourceNames.LibreHardwareMonitor
             ? SensorSuggestions.BasicSelectors.Concat(SensorSuggestions.CpuSelectors).ToList()
             : SensorSuggestions.BasicSelectors;
@@ -202,6 +214,18 @@ public sealed partial class SetupWindow : FAAppWindow
         };
         if (main != SourceNames.LibreHardwareMonitor)
             sensors[main] = await _engine.ListSensorsAsync(GetSource(main));
+        return sensors;
+    }
+
+    private async Task<Dictionary<string, IReadOnlyList<SensorReading>>> ReadLinuxSensorsAsync(string main)
+    {
+        // Loads and speeds are only known the second time
+        await _engine.ReadSensorsAsync(GetSource(SourceNames.System), ["*"]);
+        await Task.Delay(TimeSpan.FromSeconds(1));
+
+        var sensors = new Dictionary<string, IReadOnlyList<SensorReading>>();
+        foreach (var name in new[] { SourceNames.System, SourceNames.Nvidia, main }.Distinct())
+            sensors[name] = await _engine.ReadSensorsAsync(GetSource(name), ["*"]);
         return sensors;
     }
 

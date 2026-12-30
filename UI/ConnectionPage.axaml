@@ -4,13 +4,14 @@
              xmlns:ui="using:FluentAvalonia.UI.Controls"
              xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
              xmlns:local="using:WeeHardwareStatMonitor.UI"
+             xmlns:services="using:WeeHardwareStatMonitor.Services"
              x:DataType="local:MainViewModel">
     <ScrollViewer>
         <StackPanel Margin="28,8,28,20">
             <TextBlock Text="Connection" Classes="pageTitle" Margin="0,0,0,12" />
 
             <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}"
-                                   Header="COM port" Description="Where the display is connected">
+                                   Header="{x:Static services:SystemIntegration.PortName}" Description="Where the display is connected">
                 <ui:FASettingsExpander.Footer>
                     <ComboBox Width="170" IsEditable="True" ItemsSource="{Binding Ports}" Text="{Binding Port, Mode=TwoWay}" DropDownOpened="OnPortsOpened" />
                 </ui:FASettingsExpander.Footer>

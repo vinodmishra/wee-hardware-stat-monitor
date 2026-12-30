@@ -54,7 +54,7 @@ public sealed class TrayIcon : IDisposable
         var menu = new NativeMenu();
         AddItem(new NativeMenuItem("Open"), ShowWindow);
         AddItem(_pause, () => _engine.IsPaused = !_engine.IsPaused);
-        if (!WindowsIntegration.IsAdministrator)
+        if (SystemIntegration.CanBecomeAdministrator)
             AddItem(new NativeMenuItem("Restart as administrator"), () => _ = RestartAsAdministrator(false));
         menu.Items.Add(new NativeMenuItemSeparator());
         AddItem(new NativeMenuItem("Exit"), () => _ = ExitAsync());
@@ -122,7 +122,7 @@ public sealed class TrayIcon : IDisposable
         if (!await CloseWindowAsync())
             return;
 
-        if (WindowsIntegration.StartAsAdministrator(openSetup ? WindowsIntegration.SetupArgument : ""))
+        if (SystemIntegration.StartAsAdministrator(openSetup ? SystemIntegration.SetupArgument : ""))
             _app.Shutdown();
         else
             ShowWindow();

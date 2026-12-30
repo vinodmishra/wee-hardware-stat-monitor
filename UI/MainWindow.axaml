@@ -5,12 +5,13 @@
                        xmlns:ui="using:FluentAvalonia.UI.Controls"
                        xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
                        xmlns:local="using:WeeHardwareStatMonitor.UI"
+                       xmlns:services="using:WeeHardwareStatMonitor.Services"
                        x:DataType="local:MainViewModel"
                        Title="Wee Hardware Stat Monitor"
                        Icon="/WeeHardwareStatMonitor.ico"
                        Width="1060" Height="780" MinWidth="900" MinHeight="560"
                        WindowStartupLocation="CenterScreen"
-                       Background="Transparent" TransparencyLevelHint="Mica">
+                       Background="{OnPlatform Default={DynamicResource SolidBackgroundFillColorBaseBrush}, Windows=Transparent}" TransparencyLevelHint="Mica">
     <windowing:FAAppWindow.Styles>
         <Style Selector="Ellipse.state">
             <Setter Property="Fill" Value="{DynamicResource SystemFillColorCriticalBrush}" />
@@ -24,7 +25,9 @@
     </windowing:FAAppWindow.Styles>
 
     <Grid RowDefinitions="Auto,*">
-        <StackPanel Height="44" Margin="16,0" Orientation="Horizontal" Spacing="12" IsHitTestVisible="False">
+        <!-- Linux desktops have a title bar of their own -->
+        <StackPanel Height="44" Margin="16,0" Orientation="Horizontal" Spacing="12" IsHitTestVisible="False"
+                    IsVisible="{x:Static services:SystemIntegration.IsWindows}">
             <Image Source="/WeeHardwareStatMonitor.ico" Width="18" Height="18" />
             <TextBlock Text="Wee Hardware Stat Monitor" Classes="caption" VerticalAlignment="Center" />
         </StackPanel>
@@ -49,7 +52,7 @@
                                      Classes.sending="{Binding IsSending}" Classes.connecting="{Binding IsConnecting}" Classes.paused="{Binding IsPaused}" />
                             <TextBlock Text="{Binding Status}" Classes="body" FontSize="13" />
                         </DockPanel>
-                        <Button HorizontalAlignment="Stretch" Click="OnTogglePause" ToolTip.Tip="Pausing frees the COM port for other programs">
+                        <Button HorizontalAlignment="Stretch" Click="OnTogglePause" ToolTip.Tip="Pausing frees the port for other programs">
                             <Panel>
                                 <local:IconLabel Symbol="Pause" Text="Pause" IsVisible="{Binding !IsPaused}" />
                                 <local:IconLabel Symbol="Play" Text="Resume" IsVisible="{Binding IsPaused}" />

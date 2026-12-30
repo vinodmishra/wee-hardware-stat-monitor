@@ -177,7 +177,7 @@ public sealed class DisplayLink(ISerialPort port, TimeProvider time) : IDisposab
     {
         var name = _settings.Port;
         if (string.IsNullOrWhiteSpace(name))
-            return "No COM port is chosen.";
+            return "No port is chosen.";
 
         try
         {
@@ -195,7 +195,7 @@ public sealed class DisplayLink(ISerialPort port, TimeProvider time) : IDisposab
             Close();
             return ex switch
             {
-                UnauthorizedAccessException => $"{name} is busy.",
+                UnauthorizedAccessException => OperatingSystem.IsWindows() ? $"{name} is busy." : LinuxIntegration.DescribePortProblem(name),
                 FileNotFoundException => $"{name} doesn't exist. Is the display plugged in?",
                 _ => $"{name}: {ex.Message}"
             };

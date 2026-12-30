@@ -60,7 +60,7 @@ public sealed partial class FirmwareViewModel : ObservableObject
     [ObservableProperty]
     private string _layoutFile;
 
-    /// <summary>The COM port of the display, or the drive it has while it waits for a new firmware.</summary>
+    /// <summary>The port of the display, or the drive it has while it waits for a new firmware.</summary>
     [ObservableProperty]
     private string _target;
 
@@ -150,7 +150,7 @@ public sealed partial class FirmwareViewModel : ObservableObject
 
         Success = null;
         var settings = CreateSettings();
-        Problem = settings.Validate(Options) ?? (string.IsNullOrWhiteSpace(Target) ? "Choose the COM port of the display." : null);
+        Problem = settings.Validate(Options) ?? (string.IsNullOrWhiteSpace(Target) ? "Choose the port of the display." : null);
         if (Problem != null)
             return null;
 

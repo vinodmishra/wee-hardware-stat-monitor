@@ -58,7 +58,7 @@
 
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"
                    IsVisible="{Binding MissingStats, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <Button DockPanel.Dock="Right" Margin="16,0,0,0" Click="OnRestartAsAdministrator" IsVisible="{Binding IsNotAdministrator}"
+            <Button DockPanel.Dock="Right" Margin="16,0,0,0" Click="OnRestartAsAdministrator" IsVisible="{Binding CanBecomeAdministrator}"
                     ToolTip.Tip="LibreHardwareMonitor needs this for CPU, drive and RAM temperatures">
                 <local:IconLabel Symbol="Shield" Text="Restart as administrator" />
             </Button>

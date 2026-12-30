@@ -109,7 +109,7 @@ public sealed partial class MainWindow : FAAppWindow
             return;
 
         _isSetupOpen = true;
-        var setup = new SetupWindow(ViewModel.Engine, ViewModel.Port, ViewModel.StartWithWindows);
+        var setup = new SetupWindow(ViewModel.Engine, ViewModel.Port, ViewModel.StartWithSystem);
         await setup.ShowDialog(this);
         _isSetupOpen = false;
 

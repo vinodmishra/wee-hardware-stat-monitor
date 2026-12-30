@@ -39,11 +39,13 @@ public sealed class FirmwareFlasher(MonitorEngine engine, ArduinoTools tools, Fi
     // Boards with their own USB port disappear for a moment when they restart
     private static readonly TimeSpan TimeToRestart = TimeSpan.FromSeconds(10);
 
-    /// <summary>The COM ports, and the drives of boards that wait for a new firmware.</summary>
+    /// <summary>The serial ports, and the drives of boards that wait for a new firmware. Only the drives end with a slash or backslash.</summary>
     public static IReadOnlyList<string> FindTargets() =>
     [
         .. SerialPort.GetPortNames().Distinct().Order(),
-        .. DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Removable && File.Exists(d.Name + "INFO_UF2.TXT")).Select(d => d.Name)
+        .. DriveInfo.GetDrives()
+                    .Where(d => d.DriveType == DriveType.Removable && File.Exists(Path.Combine(d.Name, "INFO_UF2.TXT")))
+                    .Select(d => Path.EndsInDirectorySeparator(d.Name) ? d.Name : d.Name + Path.DirectorySeparatorChar)
     ];
 
     /// <param name="settings">What was chosen. Has to be valid.</param>
@@ -56,7 +58,7 @@ public sealed class FirmwareFlasher(MonitorEngine engine, ArduinoTools tools, Fi
         FirmwareSettings settings, string target, IProgress<FirmwareProgress> progress, Action onFlashing, CancellationToken cancellation)
     {
         var board = options.Boards.First(b => b.Name == settings.Board);
-        var isDrive = target.EndsWith('\\');
+        var isDrive = Path.EndsInDirectorySeparator(target);
 
         // Better to know now than after compiling
         if (!isDrive && await Task.Run(() => engine.CheckPort(target), cancellation) is { } problem)
@@ -91,7 +93,7 @@ public sealed class FirmwareFlasher(MonitorEngine engine, ArduinoTools tools, Fi
         }
 
         if (port == null)
-            return new FlashResult(null, null, "Its new COM port wasn't found.");
+            return new FlashResult(null, null, "Its new port wasn't found.");
         var search = await engine.FindDisplayAsync(port);
         return new FlashResult(port, search.Display, search.Problem);
     }

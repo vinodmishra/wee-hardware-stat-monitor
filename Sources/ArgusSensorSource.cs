@@ -20,12 +20,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Runtime.Versioning;
 using System.Threading;
 using WeeHardwareStatMonitor.Models;
 
 namespace WeeHardwareStatMonitor.Sources;
 
 /// <summary>Reads Argus Monitor through its shared memory. Needs no administrator rights and touches no hardware.</summary>
+[SupportedOSPlatform("windows")]
 public sealed class ArgusSensorSource : SnapshotSensorSource
 {
     private const string MappingName = @"Global\ARGUSMONITOR_DATA_INTERFACE";

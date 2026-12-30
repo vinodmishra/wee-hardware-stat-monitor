@@ -5,6 +5,7 @@
              xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
              xmlns:models="using:WeeHardwareStatMonitor.Models"
              xmlns:local="using:WeeHardwareStatMonitor.UI"
+             xmlns:services="using:WeeHardwareStatMonitor.Services"
              x:DataType="local:FirmwareViewModel">
     <UserControl.Resources>
         <!-- One for each type of setting in options.json -->
@@ -106,7 +107,7 @@
                                       DisplayMemberBinding="{Binding Name, DataType={x:Type models:FirmwareOption}}" />
                         </ui:FASettingsExpander.Footer>
                     </ui:FASettingsExpander>
-                    <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}" Header="COM port"
+                    <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}" Header="{x:Static services:SystemIntegration.PortName}"
                                            Description="A new Pico or XIAO RP2040 has a drive instead, after holding BOOT while plugging it in">
                         <ui:FASettingsExpander.Footer>
                             <ComboBox Width="170" IsEditable="True" ItemsSource="{Binding Targets}" Text="{Binding Target, Mode=TwoWay}" DropDownOpened="OnTargetsOpened" />

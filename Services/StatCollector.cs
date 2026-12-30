@@ -74,7 +74,7 @@ public sealed class StatCollector(IEnumerable<ISensorSource> sources)
                 value,
                 stat.Function == StatFunction.Label ? "" : reading.Unit,
                 Describe(stat.Function, reading, readings.Count),
-                string.Join(", ", selectors.Select(s => _sources[s.Source].DisplayName).Distinct()),
+                string.Join(", ", selectors.Where(s => _sources.ContainsKey(s.Source)).Select(s => _sources[s.Source].DisplayName).Distinct()),
                 problems);
         }
 
@@ -83,7 +83,12 @@ public sealed class StatCollector(IEnumerable<ISensorSource> sources)
 
     private IReadOnlyList<SensorReading> Read(SensorSelector selector, StatFunction function, List<string> problems)
     {
-        var source = _sources[selector.Source];
+        if (!_sources.TryGetValue(selector.Source, out var source))
+        {
+            problems.Add($"{selector.Source} isn't available on {(OperatingSystem.IsWindows() ? "Windows" : "Linux")}.");
+            return [];
+        }
+
         try
         {
             var readings = source.Read(selector.Id);
