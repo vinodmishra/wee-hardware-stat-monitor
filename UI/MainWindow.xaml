@@ -69,30 +69,30 @@
             </Border>
 
             <ui:ListView x:Name="Navigation" SelectionChanged="OnNavigate" BorderThickness="0" Background="Transparent">
-                <ListViewItem>
+                <ui:ListViewItem>
                     <StackPanel Orientation="Horizontal" Margin="4,3">
                         <ui:SymbolIcon Symbol="Gauge24" FontSize="20" Margin="0,0,12,0" />
                         <TextBlock Text="Stats" Style="{StaticResource Body}" VerticalAlignment="Center" />
                     </StackPanel>
-                </ListViewItem>
-                <ListViewItem>
+                </ui:ListViewItem>
+                <ui:ListViewItem>
                     <StackPanel Orientation="Horizontal" Margin="4,3">
                         <ui:SymbolIcon Symbol="UsbPlug24" FontSize="20" Margin="0,0,12,0" />
                         <TextBlock Text="Connection" Style="{StaticResource Body}" VerticalAlignment="Center" />
                     </StackPanel>
-                </ListViewItem>
-                <ListViewItem>
+                </ui:ListViewItem>
+                <ui:ListViewItem>
                     <StackPanel Orientation="Horizontal" Margin="4,3">
                         <ui:SymbolIcon Symbol="Flash24" FontSize="20" Margin="0,0,12,0" />
                         <TextBlock Text="Firmware" Style="{StaticResource Body}" VerticalAlignment="Center" />
                     </StackPanel>
-                </ListViewItem>
-                <ListViewItem>
+                </ui:ListViewItem>
+                <ui:ListViewItem>
                     <StackPanel Orientation="Horizontal" Margin="4,3">
                         <ui:SymbolIcon Symbol="Settings24" FontSize="20" Margin="0,0,12,0" />
                         <TextBlock Text="Options" Style="{StaticResource Body}" VerticalAlignment="Center" />
                     </StackPanel>
-                </ListViewItem>
+                </ui:ListViewItem>
             </ui:ListView>
         </DockPanel>
 

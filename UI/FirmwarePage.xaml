@@ -206,10 +206,10 @@
                     </ItemsControl>
                 </StackPanel>
 
-                <Expander Header="Details of the last time" Margin="0,18,0,0">
+                <ui:CardExpander Header="Details of the last time" Margin="0,18,0,0">
                     <TextBox x:Name="ToolOutput" Text="{Binding ToolOutput, Mode=OneWay}" TextChanged="OnToolOutputChanged" IsReadOnly="True" MinHeight="80" MaxHeight="260"
                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
-                </Expander>
+                </ui:CardExpander>
                 <ui:Button Margin="0,12,0,0" Content="Delete the downloaded compilers" Icon="{ui:SymbolIcon Delete24}" Click="OnRemoveTools" IsEnabled="{Binding CanRemoveTools}"
                            ToolTip="Frees a few GB. They are downloaded again when they are needed." />
             </StackPanel>
