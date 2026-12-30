@@ -16,8 +16,19 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
-using System.Windows;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace WeeHardwareStatMonitor.UI;
 
-public partial class App : Application;
+/// <summary>Tells something when there is no other window to do that.</summary>
+public sealed partial class MessageWindow : Window
+{
+    public MessageWindow(string message)
+    {
+        InitializeComponent();
+        Message.Text = message;
+    }
+
+    private void OnOk(object sender, RoutedEventArgs e) => Close();
+}

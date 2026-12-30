@@ -1,27 +1,33 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <OutputType>WinExe</OutputType>
-    <UseWPF>true</UseWPF>
-    <!-- Only for the icon next to the clock, which WPF doesn't have -->
-    <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- Wants DPI settings outside the manifest, which only works for WinForms windows -->
-    <NoWarn>$(NoWarn);WFO0003</NoWarn>
     <ApplicationIcon>WeeHardwareStatMonitor.ico</ApplicationIcon>
-    <!-- Leaves out the translations of WPF, as the app only has English -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Only matters for loading a window from its text while running, but they are compiled -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+    <!-- Leaves out the translations of the packages, as the app only has English -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="FluentAvaloniaUI" Version="3.1.0" />
+    <PackageReference Include="FluentIcons.Avalonia.Fluent" Version="2.1.348" />
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
-    <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="WeeHardwareStatMonitor.ico" />
+    <AvaloniaResource Include="WeeHardwareStatMonitor.ico" />
     <!-- The app compiles it with the user's choices -->
     <Content Include="firmware\**\*.h;firmware\**\*.cpp;firmware\firmware.ino;firmware\options.json;firmware\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- These still have to be moved from WPF to Avalonia -->
+  <ItemGroup>
+    <Compile Remove="UI\ConnectionPage.xaml.cs;UI\FirmwarePage.xaml.cs;UI\OptionsPage.xaml.cs;UI\SensorWindow.xaml.cs;UI\SetupWindow.xaml.cs;UI\StatWindow.xaml.cs" />
+    <None Include="UI\*.xaml.cs" />
   </ItemGroup>
 </Project>

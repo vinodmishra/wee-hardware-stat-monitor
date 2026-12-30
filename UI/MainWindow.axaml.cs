@@ -17,21 +17,21 @@
 #endregion
 
 using System;
-using System.ComponentModel;
 using System.Threading.Tasks;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Threading;
-using Wpf.Ui.Appearance;
-using Wpf.Ui.Controls;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using FluentAvalonia.UI.Controls;
+using FluentAvalonia.UI.Windowing;
 
 namespace WeeHardwareStatMonitor.UI;
 
-public partial class MainWindow : FluentWindow
+public sealed partial class MainWindow : FAAppWindow
 {
+    private const int FirmwarePage = 2;
+
     private readonly Func<bool, Task> _restartAsAdministrator;
     private bool _isAsking;
-    private bool _isSetupOpen;
 
     /// <param name="viewModel">What to show.</param>
     /// <param name="restartAsAdministrator">Restarts the app. The argument tells whether to open the setup after that.</param>
@@ -41,8 +41,9 @@ public partial class MainWindow : FluentWindow
         _restartAsAdministrator = restartAsAdministrator;
         DataContext = viewModel;
         InitializeComponent();
-        SystemThemeWatcher.Watch(this);
-        Navigation.SelectedIndex = 0;
+        TitleBar.ExtendsContentIntoTitleBar = true;
+        TitleBar.Height = 44;
+        ShowPage(0);
         if (viewModel.IsFirstStart)
             OpenSetup(true);
     }
@@ -59,21 +60,21 @@ public partial class MainWindow : FluentWindow
         if (ViewModel.IsDirty)
         {
             _isAsking = true;
-            var question = new Wpf.Ui.Controls.MessageBox
+            var question = new FAContentDialog
             {
-                Owner = this,
                 Title = "Save your changes?",
                 Content = "Changes only take effect once they are saved.",
                 PrimaryButtonText = "Save",
                 SecondaryButtonText = "Discard",
-                CloseButtonText = "Cancel"
+                CloseButtonText = "Cancel",
+                DefaultButton = FAContentDialogButton.Primary
             };
-            var answer = await question.ShowDialogAsync();
+            var answer = await question.ShowAsync(this);
             _isAsking = false;
 
-            if (answer == Wpf.Ui.Controls.MessageBoxResult.Secondary)
+            if (answer == FAContentDialogResult.Secondary)
                 ViewModel.Load();
-            else if (answer != Wpf.Ui.Controls.MessageBoxResult.Primary || !ViewModel.Save())
+            else if (answer != FAContentDialogResult.Primary || !ViewModel.Save())
                 return false;
         }
 
@@ -83,50 +84,35 @@ public partial class MainWindow : FluentWindow
 
     public Task RestartAsAdministrator() => _restartAsAdministrator(false);
 
-    public void ShowFirmware() => Navigation.SelectedIndex = 2;
+    public void ShowFirmware() => ShowPage(FirmwarePage);
 
     /// <summary>Opens the setup as soon as this window is visible.</summary>
     /// <param name="replace">Whether to also change the stats that already have a sensor.</param>
-    public void OpenSetup(bool replace) => Dispatcher.BeginInvoke(() => ShowSetupAsync(replace), DispatcherPriority.ApplicationIdle);
+    public void OpenSetup(bool replace) => Dispatcher.UIThread.Post(() => _ = ShowNotMovedAsync("The setup"), DispatcherPriority.Background);
 
-    private async Task ShowSetupAsync(bool replace)
-    {
-        if (_isSetupOpen || !IsVisible)
-            return;
+    /// <summary>Stands in for the windows that are still in WPF.</summary>
+    public Task ShowNotMovedAsync(string window) =>
+        new FAContentDialog { Title = window, Content = "This isn't moved to the new window yet.", CloseButtonText = "OK" }.ShowAsync(this);
 
-        _isSetupOpen = true;
-        var setup = new SetupWindow(ViewModel.Engine, ViewModel.Port, ViewModel.StartWithWindows) { Owner = this };
-        setup.ShowDialog();
-        _isSetupOpen = false;
-
-        if (setup.Result != null)
-        {
-            ViewModel.ApplySetup(setup.Result, replace);
-            Navigation.SelectedIndex = 0;
-        }
-        else if (setup.NeedsRestart)
-        {
-            await _restartAsAdministrator(true);
-        }
-    }
-
-    protected override void OnClosing(CancelEventArgs e)
+    protected override void OnClosing(WindowClosingEventArgs e)
     {
         if (ViewModel.IsDirty)
         {
             // Asking takes a while, so stay open for now and close again after the answer
             e.Cancel = true;
-            Dispatcher.BeginInvoke(TryCloseAsync);
+            Dispatcher.UIThread.Post(() => _ = TryCloseAsync());
         }
 
         base.OnClosing(e);
     }
 
-    private void OnNavigate(object sender, SelectionChangedEventArgs e)
+    private void ShowPage(int index) => Navigation.SelectedItem = Navigation.MenuItems[index];
+
+    private void OnNavigate(object sender, FANavigationViewSelectionChangedEventArgs e)
     {
-        UIElement[] pages = [Stats, Connection, Firmware, Options];
-        for (var i = 0; i < pages.Length; i++)
-            pages[i].Visibility = i == Navigation.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
+        Stats.IsVisible = Navigation.MenuItems.IndexOf(e.SelectedItem) == 0;
+        NotMoved.IsVisible = !Stats.IsVisible;
+        NotMovedTitle.Text = (e.SelectedItem as FANavigationViewItem)?.Content as string;
     }
 
     private void OnTogglePause(object sender, RoutedEventArgs e) => ViewModel.TogglePause();

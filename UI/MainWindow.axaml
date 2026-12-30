@@ -1,0 +1,108 @@
+<windowing:FAAppWindow x:Class="WeeHardwareStatMonitor.UI.MainWindow"
+                       xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:windowing="using:FluentAvalonia.UI.Windowing"
+                       xmlns:ui="using:FluentAvalonia.UI.Controls"
+                       xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+                       xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
+                       xmlns:local="using:WeeHardwareStatMonitor.UI"
+                       x:DataType="local:MainViewModel"
+                       Title="Wee Hardware Stat Monitor"
+                       Icon="/WeeHardwareStatMonitor.ico"
+                       Width="1060" Height="780" MinWidth="820" MinHeight="560"
+                       WindowStartupLocation="CenterScreen"
+                       Background="Transparent" TransparencyLevelHint="Mica">
+    <windowing:FAAppWindow.Styles>
+        <Style Selector="Ellipse.state">
+            <Setter Property="Fill" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+        </Style>
+        <Style Selector="Ellipse.sending">
+            <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+        </Style>
+        <Style Selector="Ellipse.connecting, Ellipse.paused">
+            <Setter Property="Fill" Value="{DynamicResource SystemFillColorCautionBrush}" />
+        </Style>
+    </windowing:FAAppWindow.Styles>
+
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel Height="44" Margin="16,0" Orientation="Horizontal" Spacing="12" IsHitTestVisible="False">
+            <Image Source="/WeeHardwareStatMonitor.ico" Width="18" Height="18" />
+            <TextBlock Text="Wee Hardware Stat Monitor" Classes="caption" VerticalAlignment="Center" />
+        </StackPanel>
+
+        <ui:FANavigationView x:Name="Navigation" Grid.Row="1" PaneDisplayMode="Left" OpenPaneLength="220"
+                             IsPaneToggleButtonVisible="False" IsBackButtonVisible="False" IsSettingsVisible="False"
+                             SelectionChanged="OnNavigate">
+            <ui:FANavigationView.MenuItems>
+                <ui:FANavigationViewItem Content="Stats" IconSource="{markup:SymbolIconSource Symbol=Gauge}" />
+                <ui:FANavigationViewItem Content="Connection" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}" />
+                <ui:FANavigationViewItem Content="Firmware" IconSource="{markup:SymbolIconSource Symbol=Flash}" />
+                <ui:FANavigationViewItem Content="Options" IconSource="{markup:SymbolIconSource Symbol=Settings}" />
+            </ui:FANavigationView.MenuItems>
+
+            <ui:FANavigationView.PaneFooter>
+                <Border Margin="8,4,8,12" Padding="12" CornerRadius="8" BorderThickness="1"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                    <StackPanel Spacing="10">
+                        <DockPanel>
+                            <Ellipse Width="8" Height="8" Margin="0,1,8,0" VerticalAlignment="Center" Classes="state"
+                                     Classes.sending="{Binding IsSending}" Classes.connecting="{Binding IsConnecting}" Classes.paused="{Binding IsPaused}" />
+                            <TextBlock Text="{Binding Status}" Classes="body" FontSize="13" />
+                        </DockPanel>
+                        <Button HorizontalAlignment="Stretch" Click="OnTogglePause" ToolTip.Tip="Pausing frees the COM port for other programs">
+                            <Panel>
+                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding !IsPaused}">
+                                    <icons:SymbolIcon Symbol="Pause" FontSize="16" />
+                                    <TextBlock Text="Pause" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsPaused}">
+                                    <icons:SymbolIcon Symbol="Play" FontSize="16" />
+                                    <TextBlock Text="Resume" />
+                                </StackPanel>
+                            </Panel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+            </ui:FANavigationView.PaneFooter>
+
+            <DockPanel>
+                <ui:FAInfoBar DockPanel.Dock="Top" Margin="28,16,28,0" IsClosable="False" Severity="Error"
+                              Title="Can't send to the display" Message="{Binding SerialProblem}"
+                              IsOpen="{Binding SerialProblem, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <Border DockPanel.Dock="Bottom" Padding="28,12" BorderThickness="0,1,0,0"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                    <Border.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                            <Binding Path="IsDirty" />
+                            <Binding Path="SaveProblem" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                        </MultiBinding>
+                    </Border.IsVisible>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Button Content="Discard" Click="OnDiscard" />
+                            <Button Content="Save" Classes="accent" MinWidth="90" Click="OnSave" IsEnabled="{Binding IsDirty}" />
+                        </StackPanel>
+                        <Panel VerticalAlignment="Center">
+                            <TextBlock Text="You have unsaved changes" Classes="body"
+                                       IsVisible="{Binding SaveProblem, Converter={x:Static ObjectConverters.IsNull}}" />
+                            <TextBlock Text="{Binding SaveProblem}" Classes="body" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+                        </Panel>
+                    </DockPanel>
+                </Border>
+
+                <Panel>
+                    <local:StatsPage x:Name="Stats" />
+                    <!-- Stands in for the pages that are still in WPF -->
+                    <StackPanel x:Name="NotMoved" Margin="28,8" IsVisible="False">
+                        <TextBlock x:Name="NotMovedTitle" Classes="pageTitle" />
+                        <TextBlock Text="This page isn't moved to the new window yet." Classes="caption" />
+                    </StackPanel>
+                </Panel>
+            </DockPanel>
+        </ui:FANavigationView>
+    </Grid>
+</windowing:FAAppWindow>
