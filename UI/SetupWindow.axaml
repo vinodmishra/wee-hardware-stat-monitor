@@ -10,7 +10,7 @@
                        Icon="/WeeHardwareStatMonitor.ico"
                        Width="680" Height="700" MinWidth="560" MinHeight="560"
                        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ShowAsDialog="True"
-                       Background="{OnPlatform Default={DynamicResource SolidBackgroundFillColorBaseBrush}, Windows=Transparent}" TransparencyLevelHint="Mica">
+                       Background="{OnPlatform Default={DynamicResource SolidBackgroundFillColorBaseBrush}, Windows={DynamicResource SubtleFillColorTransparentBrush}}" TransparencyLevelHint="Mica">
     <DockPanel>
         <Border DockPanel.Dock="Bottom" Padding="24,14" BorderThickness="0,1,0,0"
                 Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">

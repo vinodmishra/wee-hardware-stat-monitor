@@ -10,7 +10,7 @@
                        Icon="/WeeHardwareStatMonitor.ico"
                        Width="760" Height="700" MinWidth="560" MinHeight="420"
                        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ShowAsDialog="True"
-                       Background="{OnPlatform Default={DynamicResource SolidBackgroundFillColorBaseBrush}, Windows=Transparent}" TransparencyLevelHint="Mica">
+                       Background="{OnPlatform Default={DynamicResource SolidBackgroundFillColorBaseBrush}, Windows={DynamicResource SubtleFillColorTransparentBrush}}" TransparencyLevelHint="Mica">
     <DockPanel>
         <DockPanel DockPanel.Dock="Top" Margin="24,8,24,10">
             <ComboBox x:Name="Source" DockPanel.Dock="Left" Width="210" SelectionChanged="OnSourceChanged"
