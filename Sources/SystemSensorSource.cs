@@ -16,30 +16,19 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
-using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Microsoft.Win32;
-using WeeHardwareStatMonitor.Models;
 
 namespace WeeHardwareStatMonitor.Sources;
 
-/// <summary>Things Windows knows without asking the hardware.</summary>
-public sealed partial class SystemSensorSource : SnapshotSensorSource
+/// <summary>Base for what the system knows without asking other programs. There is one for Windows and one for Linux.</summary>
+public abstract partial class SystemSensorSource : SnapshotSensorSource
 {
+    protected const string CpuName = "CpuName";
+
     public override string Name => SourceNames.System;
-    public override string DisplayName => "Windows";
-
-    protected override IReadOnlyList<SensorReading> Load()
-    {
-        using var key = Registry.LocalMachine.OpenSubKey(@"HARDWARE\DESCRIPTION\System\CentralProcessor\0");
-        var name = key?.GetValue("ProcessorNameString")?.ToString()
-                   ?? throw new SensorSourceException("Windows doesn't report a processor name.");
-
-        return [new SensorReading("CpuName", "Processor", CleanName(name), null)];
-    }
 
     /// <summary>Shortens "AMD Ryzen 9 5900X 12-Core Processor" to what fits on a display.</summary>
-    private static string CleanName(string name) =>
+    protected static string CleanCpuName(string name) =>
         SpacesRegex().Replace(NoiseRegex().Replace(name, " "), " ").Trim();
 
     [GeneratedRegex(@"\((R|TM)\)|\bCPU\b|\b[\w]+-Core Processor\b|@.*$", RegexOptions.IgnoreCase)]

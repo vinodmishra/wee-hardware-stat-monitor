@@ -44,8 +44,11 @@ public sealed class MonitorEngine : IDisposable
 {
     private readonly AppLog _log;
     private readonly ISensorSource[] _sources;
-    private readonly HWiNFOSensorSource _hwinfo = new();
-    private readonly LibreHardwareMonitorSource _libreHardwareMonitor = new();
+
+    // These have settings of their own, and are null on Linux
+    private readonly HWiNFOSensorSource _hwinfo;
+    private readonly LibreHardwareMonitorSource _libreHardwareMonitor;
+
     private readonly StatCollector _collector;
     private readonly DisplayLink _link;
 
@@ -65,7 +68,17 @@ public sealed class MonitorEngine : IDisposable
     {
         _log = log;
         _link = new DisplayLink(serialPort, TimeProvider.System);
-        _sources = [new ArgusSensorSource(), _libreHardwareMonitor, _hwinfo, new SystemSensorSource()];
+        if (OperatingSystem.IsWindows())
+        {
+            _hwinfo = new HWiNFOSensorSource();
+            _libreHardwareMonitor = new LibreHardwareMonitorSource();
+            _sources = [new ArgusSensorSource(), _libreHardwareMonitor, _hwinfo, new WindowsSensorSource()];
+        }
+        else
+        {
+            _sources = [new LmSensorsSource(), new NvidiaSensorSource(), new LinuxSensorSource()];
+        }
+
         _collector = new StatCollector(_sources);
         Apply(settings);
     }
@@ -118,12 +131,15 @@ public sealed class MonitorEngine : IDisposable
         lock (_lock)
         {
             _settings = SettingsStore.Clone(settings);
-            _hwinfo.RegistryKey = _settings.OutputSettings.HWiNFORegistryKey;
             _link.Configure(_settings.SerialPortSettings);
+            if (OperatingSystem.IsWindows())
+            {
+                _hwinfo.RegistryKey = _settings.OutputSettings.HWiNFORegistryKey;
 
-            // Closes hardware the new settings don't need. The rest is opened again when it is read.
-            _libreHardwareMonitor.Close();
-            _libreHardwareMonitor.AllowMotherboard = _settings.OutputSettings.EnableMotherboardSensors;
+                // Closes hardware the new settings don't need. The rest is opened again when it is read.
+                _libreHardwareMonitor.Close();
+                _libreHardwareMonitor.AllowMotherboard = _settings.OutputSettings.EnableMotherboardSensors;
+            }
         }
 
         WakeUp();

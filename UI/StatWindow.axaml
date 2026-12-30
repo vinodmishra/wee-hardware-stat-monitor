@@ -1,0 +1,87 @@
+<windowing:FAAppWindow x:Class="WeeHardwareStatMonitor.UI.StatWindow"
+                       xmlns="https://github.com/avaloniaui"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:windowing="using:FluentAvalonia.UI.Windowing"
+                       xmlns:ui="using:FluentAvalonia.UI.Controls"
+                       xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+                       xmlns:local="using:WeeHardwareStatMonitor.UI"
+                       Icon="/WeeHardwareStatMonitor.ico"
+                       Width="680" Height="640" MinWidth="560" MinHeight="520"
+                       WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ShowAsDialog="True"
+                       Background="{OnPlatform Default={DynamicResource SolidBackgroundFillColorBaseBrush}, Windows=Transparent}" TransparencyLevelHint="Mica">
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="24,14" BorderThickness="0,1,0,0"
+                Background="{DynamicResource LayerFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Content="Cancel" IsCancel="True" MinWidth="90" Click="OnCancel" />
+                    <Button Content="OK" IsDefault="True" Classes="accent" MinWidth="90" Click="OnOk" />
+                </StackPanel>
+                <TextBlock x:Name="Problem" Classes="body" TextWrapping="Wrap" Margin="0,0,16,0" VerticalAlignment="Center"
+                           Foreground="{DynamicResource SystemFillColorCriticalBrush}" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel Margin="24,8,24,20">
+                <Border Padding="18,14" CornerRadius="8" BorderThickness="1"
+                        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="PreviewValue" Classes="pageTitle" Text="–" />
+                            <TextBlock x:Name="PreviewUnit" Classes="body" Margin="6,0,0,5" VerticalAlignment="Bottom" />
+                        </StackPanel>
+                        <TextBlock x:Name="PreviewDetails" Classes="caption" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel x:Name="NameArea">
+                    <TextBlock Text="Name" Classes="sectionTitle" />
+                    <TextBox x:Name="StatName" PlaceholderText="What the display receives, such as CT" />
+                </StackPanel>
+
+                <DockPanel Margin="0,18,0,6">
+                    <Button DockPanel.Dock="Right" Click="OnAddSource">
+                        <local:IconLabel Symbol="Add" Text="Add sensor" />
+                    </Button>
+                    <StackPanel>
+                        <TextBlock Text="Sensors" Classes="sectionTitle" Margin="2,0,0,2" />
+                        <TextBlock Margin="2,0,0,0" Classes="caption" Text="The first one with a value is used. A * matches several sensors." />
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl x:Name="Sources">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local:SourceEntry">
+                            <DockPanel Margin="0,0,0,4">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Classes="icon" ToolTip.Tip="Move up" Click="OnMoveSourceUp">
+                                        <icons:SymbolIcon Symbol="ArrowUp" FontSize="16" />
+                                    </Button>
+                                    <Button Classes="icon" ToolTip.Tip="Move down" Click="OnMoveSourceDown">
+                                        <icons:SymbolIcon Symbol="ArrowDown" FontSize="16" />
+                                    </Button>
+                                    <Button Classes="icon" ToolTip.Tip="Remove" Click="OnRemoveSource">
+                                        <icons:SymbolIcon Symbol="Delete" FontSize="16" />
+                                    </Button>
+                                </StackPanel>
+                                <TextBox Text="{Binding Text}" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid Margin="0,14,0,0" ColumnDefinitions="*,16,170">
+                    <StackPanel x:Name="FunctionArea">
+                        <TextBlock Text="If several sensors match" Classes="sectionTitle" Margin="2,0,0,6" />
+                        <ComboBox x:Name="Function" HorizontalAlignment="Stretch" SelectionChanged="OnFunctionChanged" />
+                    </StackPanel>
+                    <StackPanel x:Name="DecimalPlacesArea" Grid.Column="2">
+                        <TextBlock Text="Decimal places" Classes="sectionTitle" Margin="2,0,0,6" />
+                        <ui:FANumberBox x:Name="DecimalPlaces" Minimum="0" Maximum="6" SmallChange="1" LargeChange="1" SimpleNumberFormat="F0"
+                                        SpinButtonPlacementMode="Inline" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</windowing:FAAppWindow>

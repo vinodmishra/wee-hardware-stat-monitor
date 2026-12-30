@@ -1,0 +1,110 @@
+<UserControl x:Class="WeeHardwareStatMonitor.UI.StatsPage"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:icons="using:FluentIcons.Avalonia.Fluent"
+             xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
+             xmlns:local="using:WeeHardwareStatMonitor.UI"
+             x:DataType="local:MainViewModel">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.missing">
+            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="12,4" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="28,8,28,20">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Margin="0,0,10,0"
+                            IsVisible="{Binding SelectedStat, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Button Classes="icon" ToolTip.Tip="Edit" Click="OnEdit">
+                        <icons:SymbolIcon Symbol="Edit" FontSize="16" />
+                    </Button>
+                    <StackPanel Orientation="Horizontal" IsVisible="{Binding CanEditList}">
+                        <Button Classes="icon" ToolTip.Tip="Move up" Click="OnMoveUp">
+                            <icons:SymbolIcon Symbol="ArrowUp" FontSize="16" />
+                        </Button>
+                        <Button Classes="icon" ToolTip.Tip="Move down" Click="OnMoveDown">
+                            <icons:SymbolIcon Symbol="ArrowDown" FontSize="16" />
+                        </Button>
+                    </StackPanel>
+                    <Button Classes="icon" ToolTip.Tip="Remove" Click="OnRemove">
+                        <icons:SymbolIcon Symbol="Delete" FontSize="16" />
+                    </Button>
+                </StackPanel>
+                <Button Classes="accent" VerticalAlignment="Center" Click="OnAdd" IsVisible="{Binding CanEditList}">
+                    <local:IconLabel Symbol="Add" Text="Add stat" />
+                </Button>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Stats" Classes="pageTitle" />
+                <TextBlock Text="{Binding ListOrigin}" Classes="caption" TextWrapping="Wrap"
+                           IsVisible="{Binding ListOrigin, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"
+                   IsVisible="{Binding UnassignedStats, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Button DockPanel.Dock="Right" Margin="16,0,0,0" Click="OnFindSensors">
+                <local:IconLabel Symbol="Wand" Text="Find sensors" />
+            </Button>
+            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Classes="body">
+                <Run Text="Choose a sensor for " /><Run Text="{Binding UnassignedStats}" FontWeight="SemiBold" />
+            </TextBlock>
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"
+                   IsVisible="{Binding MissingStats, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <Button DockPanel.Dock="Right" Margin="16,0,0,0" Click="OnRestartAsAdministrator" IsVisible="{Binding CanBecomeAdministrator}"
+                    ToolTip.Tip="LibreHardwareMonitor needs this for CPU, drive and RAM temperatures">
+                <local:IconLabel Symbol="Shield" Text="Restart as administrator" />
+            </Button>
+            <TextBlock VerticalAlignment="Center" Classes="body">
+                <Run Text="No value for " /><Run Text="{Binding MissingStats}" FontWeight="SemiBold" />
+            </TextBlock>
+        </DockPanel>
+
+        <ui:FASettingsExpander DockPanel.Dock="Bottom" Margin="0,12,0,0" Header="Last line" IconSource="{markup:SymbolIconSource Symbol=Code}"
+                               Description="{Binding Output.Length, StringFormat='{}{0} characters'}">
+            <ui:FASettingsExpanderItem>
+                <TextBox Text="{Binding Output, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="110"
+                         FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+            </ui:FASettingsExpanderItem>
+        </ui:FASettingsExpander>
+
+        <StackPanel DockPanel.Dock="Top" Margin="0,40,0,0" IsVisible="{Binding HasNoStats}">
+            <TextBlock Text="Connect your display to see what it needs" Classes="body" HorizontalAlignment="Center" />
+            <TextBlock Text="If it can't tell, add the stats yourself." Classes="caption" HorizontalAlignment="Center" Margin="0,4,0,0" />
+            <Button Margin="0,12,0,0" HorizontalAlignment="Center" Click="OnFindSensors">
+                <local:IconLabel Symbol="Wand" Text="Set up" />
+            </Button>
+        </StackPanel>
+
+        <ListBox x:Name="List" ItemsSource="{Binding Stats}" SelectedItem="{Binding SelectedStat}" BorderThickness="0" Background="Transparent"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" DoubleTapped="OnDoubleTapped">
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="local:StatViewModel">
+                    <Grid ColumnDefinitions="72,*,Auto" Background="Transparent" ToolTip.Tip="{Binding Problems}">
+                        <Border CornerRadius="6" Padding="8,4" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1"
+                                Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <TextBlock Text="{Binding Name}" Classes="body" FontSize="12" FontWeight="SemiBold" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="8,0,16,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Title}" Classes="body" />
+                            <TextBlock Text="{Binding Details}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Value}" Classes="body" Classes.missing="{Binding IsMissing}" FontSize="18" FontWeight="SemiBold" MaxWidth="260" />
+                            <TextBlock Text="{Binding Unit}" Classes="caption" Width="36" Margin="5,0,0,3" VerticalAlignment="Bottom"
+                                       IsVisible="{Binding Unit, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </DockPanel>
+</UserControl>

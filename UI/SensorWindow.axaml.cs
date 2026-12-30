@@ -19,11 +19,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Input;
-using Wpf.Ui.Controls;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using FluentAvalonia.UI.Windowing;
 using WeeHardwareStatMonitor.Models;
 using WeeHardwareStatMonitor.Services;
 using WeeHardwareStatMonitor.Sources;
@@ -31,16 +31,21 @@ using WeeHardwareStatMonitor.Sources;
 namespace WeeHardwareStatMonitor.UI;
 
 /// <summary>Chooses sensors from everything a source has to offer.</summary>
-public partial class SensorWindow : FluentWindow
+public sealed partial class SensorWindow : FAAppWindow
 {
     private readonly MonitorEngine _engine;
+    private IReadOnlyList<SensorReading> _sensors = [];
 
     public SensorWindow(MonitorEngine engine)
     {
         _engine = engine;
         InitializeComponent();
         Source.ItemsSource = engine.Sources;
-        Loaded += (_, _) =>
+
+        // The names of the groups are in the list too, but can't be chosen
+        List.ContainerPrepared += (_, e) => e.Container.IsEnabled = List.Items[e.Index] is SensorReading;
+        List.AddHandler(KeyDownEvent, OnListKeyDown, RoutingStrategies.Tunnel);
+        Opened += (_, _) =>
         {
             Source.SelectedIndex = 0;
             Search.Focus();
@@ -49,37 +54,58 @@ public partial class SensorWindow : FluentWindow
 
     public IReadOnlyList<SensorSelector> Sensors { get; private set; } = [];
 
+    // Selecting everything also gets the names of the groups
+    private IEnumerable<SensorReading> SelectedSensors => List.SelectedItems!.OfType<SensorReading>();
+
     private void OnSourceChanged(object sender, SelectionChangedEventArgs e) => LoadSensors();
 
     private void OnRefresh(object sender, RoutedEventArgs e) => LoadSensors();
 
-    private void OnSearch(object sender, TextChangedEventArgs e) =>
-        (List.ItemsSource as ListCollectionView)?.Refresh();
+    private void OnSearch(object sender, TextChangedEventArgs e) => ShowSensors();
 
-    private void OnSelectionChanged(object sender, SelectionChangedEventArgs e) => Ok.IsEnabled = List.SelectedItems.Count > 0;
+    private void OnSelectionChanged(object sender, SelectionChangedEventArgs e) => Ok.IsEnabled = SelectedSensors.Any();
+
+    private void OnCancel(object sender, RoutedEventArgs e) => Close(false);
 
     private void OnOk(object sender, RoutedEventArgs e) => Accept();
 
-    private void OnDoubleClick(object sender, MouseButtonEventArgs e)
+    private void OnDoubleTapped(object sender, TappedEventArgs e)
     {
         // Ignore double clicks on the headings and the scroll bar
-        if ((e.OriginalSource as FrameworkElement)?.DataContext is SensorReading)
+        if ((e.Source as StyledElement)?.DataContext is SensorReading)
             Accept();
+    }
+
+    private void OnListKeyDown(object sender, KeyEventArgs e)
+    {
+        // The list would use Enter to select
+        if (e.Key != Key.Enter)
+            return;
+
+        e.Handled = true;
+        Accept();
     }
 
     private void Accept()
     {
-        var source = ((ISensorSource)Source.SelectedItem).Name;
-        Sensors = List.SelectedItems.Cast<SensorReading>().Select(r => new SensorSelector(source, r.Id)).ToList();
+        var source = ((ISensorSource)Source.SelectedItem)!.Name;
+        Sensors = SelectedSensors.Select(r => new SensorSelector(source, r.Id)).ToList();
         if (Sensors.Count > 0)
-            DialogResult = true;
+            Close(true);
     }
 
-    private bool IsMatch(object item)
+    private bool IsMatch(SensorReading sensor) =>
+        (Search.Text ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                           .All(w => $"{sensor.Group} {sensor.Label} {sensor.Id}".Contains(w, StringComparison.CurrentCultureIgnoreCase));
+
+    /// <summary>Lists the sensors that match what is searched for. Those that were selected stay so.</summary>
+    private void ShowSensors()
     {
-        var sensor = (SensorReading)item;
-        return Search.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                     .All(w => $"{sensor.Group} {sensor.Label} {sensor.Id}".Contains(w, StringComparison.CurrentCultureIgnoreCase));
+        var selected = SelectedSensors.ToHashSet();
+        var groups = _sensors.Where(IsMatch).GroupBy(s => s.Group);
+        List.ItemsSource = groups.SelectMany(g => g.Prepend<object>(g.Key)).ToList();
+        foreach (var sensor in List.Items.OfType<SensorReading>().Where(selected.Contains))
+            List.SelectedItems!.Add(sensor);
     }
 
     private async void LoadSensors()
@@ -87,9 +113,10 @@ public partial class SensorWindow : FluentWindow
         if (Source.SelectedItem is not ISensorSource source)
             return;
 
-        List.ItemsSource = null;
+        _sensors = [];
+        ShowSensors();
         Message.Text = $"Reading {source.DisplayName}…";
-        Progress.Visibility = Visibility.Visible;
+        Progress.IsVisible = true;
 
         IReadOnlyList<SensorReading> sensors = [];
         string message;
@@ -97,7 +124,7 @@ public partial class SensorWindow : FluentWindow
         {
             sensors = await _engine.ListSensorsAsync(source);
             message = "Select several with Ctrl or Shift to combine them, for example into the highest one.";
-            if (source.Name == SourceNames.LibreHardwareMonitor && !WindowsIntegration.IsAdministrator)
+            if (source.Name == SourceNames.LibreHardwareMonitor && SystemIntegration.CanBecomeAdministrator)
                 message += " CPU, drive and RAM temperatures only show up when running as administrator.";
         }
         catch (Exception ex)
@@ -109,11 +136,9 @@ public partial class SensorWindow : FluentWindow
         if (Source.SelectedItem != source)
             return;
 
-        var view = new ListCollectionView(sensors.ToList()) { Filter = IsMatch };
-        view.GroupDescriptions!.Add(new PropertyGroupDescription(nameof(SensorReading.Group)));
-        List.ItemsSource = view;
-        List.SelectedItem = null;
+        _sensors = sensors;
+        ShowSensors();
         Message.Text = message;
-        Progress.Visibility = Visibility.Collapsed;
+        Progress.IsVisible = false;
     }
 }

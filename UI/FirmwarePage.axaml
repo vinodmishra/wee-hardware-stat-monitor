@@ -1,0 +1,174 @@
+<UserControl x:Class="WeeHardwareStatMonitor.UI.FirmwarePage"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
+             xmlns:models="using:WeeHardwareStatMonitor.Models"
+             xmlns:local="using:WeeHardwareStatMonitor.UI"
+             xmlns:services="using:WeeHardwareStatMonitor.Services"
+             x:DataType="local:FirmwareViewModel">
+    <UserControl.Resources>
+        <!-- One for each type of setting in options.json -->
+        <local:SettingTemplates x:Key="SettingTemplates">
+            <DataTemplate x:Key="text" x:DataType="local:FirmwareSettingViewModel">
+                <TextBox Width="280" Text="{Binding Value}" />
+            </DataTemplate>
+            <DataTemplate x:Key="number" x:DataType="local:FirmwareSettingViewModel">
+                <TextBox Width="120" Text="{Binding Value}" />
+            </DataTemplate>
+            <DataTemplate x:Key="switch" x:DataType="local:FirmwareSettingViewModel">
+                <ToggleSwitch IsChecked="{Binding IsOn}" />
+            </DataTemplate>
+            <DataTemplate x:Key="choice" x:DataType="local:FirmwareSettingViewModel">
+                <ComboBox Width="280" ItemsSource="{Binding Choices}" DisplayMemberBinding="{Binding Name}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Value}" />
+            </DataTemplate>
+            <DataTemplate x:Key="color" x:DataType="local:FirmwareSettingViewModel">
+                <ComboBox Width="180" ItemsSource="{Binding Choices}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Value}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="local:FirmwareChoice">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse Width="14" Height="14" Fill="{Binding Color}" Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}" StrokeThickness="1" />
+                                <TextBlock Text="{Binding Name}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </DataTemplate>
+            <DataTemplate x:Key="picture" x:DataType="local:FirmwareSettingViewModel">
+                <StackPanel>
+                    <ComboBox Width="280" ItemsSource="{Binding Choices}" DisplayMemberBinding="{Binding Name}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Value}" />
+                    <StackPanel Margin="0,8,0,0" IsVisible="{Binding IsOwnPicture}">
+                        <DockPanel Width="280">
+                            <Button Content="Choose…" Click="OnChoosePicture" VerticalAlignment="Top" />
+                            <Border Margin="12,0,0,0" HorizontalAlignment="Right" Background="Black" CornerRadius="4" Padding="6"
+                                    IsVisible="{Binding Preview, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <Image Source="{Binding Preview}" Stretch="None" ToolTip.Tip="What the display draws. Its colour is the setting below." />
+                            </Border>
+                        </DockPanel>
+                        <TextBlock Width="280" Margin="0,4,0,0" Text="{Binding PictureProblem}" Classes="caption" TextWrapping="Wrap"
+                                   IsVisible="{Binding PictureProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </StackPanel>
+            </DataTemplate>
+        </local:SettingTemplates>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Padding="28,12" BorderThickness="0,1,0,0"
+                Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <StackPanel>
+                <ui:FAInfoBar Margin="0,0,0,10" IsOpen="True" IsClosable="False" Severity="Error" Title="That didn't work" Message="{Binding Problem}"
+                              IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ui:FAInfoBar Margin="0,0,0,10" IsOpen="True" IsClosable="False" Severity="Success" Title="Flashed" Message="{Binding Success}"
+                              IsVisible="{Binding Success, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <Button Content="Cancel" Click="OnCancel" IsVisible="{Binding IsBusy}" IsEnabled="{Binding !IsFlashing}" />
+                        <Button Classes="accent" MinWidth="90" Click="OnFlash" IsEnabled="{Binding IsIdle}">
+                            <local:IconLabel Symbol="Flash" Text="Flash" />
+                        </Button>
+                    </StackPanel>
+                    <Panel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DownloadHint, TargetNullValue='Replaces the firmware that is on the board now'}" Classes="caption" TextWrapping="Wrap"
+                                   IsVisible="{Binding IsIdle}" />
+                        <StackPanel IsVisible="{Binding IsBusy}">
+                            <TextBlock Text="{Binding Stage}" Classes="body" Margin="0,0,0,8" />
+                            <ProgressBar Maximum="1" Value="{Binding Progress, Mode=OneWay}" IsIndeterminate="{Binding IsProgressUnknown}" />
+                        </StackPanel>
+                    </Panel>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer>
+            <StackPanel Margin="28,8,28,20">
+                <TextBlock Text="Firmware" Classes="pageTitle" />
+                <TextBlock Text="Makes the program for your display the way you want it, and puts it on the board" Classes="caption" Margin="0,2,0,12" TextWrapping="Wrap" />
+
+                <StackPanel IsEnabled="{Binding IsIdle}">
+                    <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=DeveloperBoard}" Header="Board">
+                        <ui:FASettingsExpander.Footer>
+                            <ComboBox Width="430" ItemsSource="{Binding Options.Boards}" SelectedItem="{Binding Board}"
+                                      DisplayMemberBinding="{Binding Name, DataType={x:Type models:FirmwareBoard}}" />
+                        </ui:FASettingsExpander.Footer>
+                    </ui:FASettingsExpander>
+                    <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Desktop}" IsVisible="{Binding NeedsDisplay}">
+                        <ui:FASettingsExpander.Header>
+                            <StackPanel>
+                                <TextBlock Text="Display" Classes="body" />
+                                <HyperlinkButton Classes="caption" Content="How to connect it"
+                                                 NavigateUri="https://github.com/vinodmishra/wee-hardware-stat-monitor/blob/main/firmware/README.md#boards" />
+                            </StackPanel>
+                        </ui:FASettingsExpander.Header>
+                        <ui:FASettingsExpander.Footer>
+                            <ComboBox Width="430" ItemsSource="{Binding Options.Displays}" SelectedItem="{Binding Display}"
+                                      DisplayMemberBinding="{Binding Name, DataType={x:Type models:FirmwareOption}}" />
+                        </ui:FASettingsExpander.Footer>
+                    </ui:FASettingsExpander>
+                    <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}" Header="{x:Static services:SystemIntegration.PortName}"
+                                           Description="A new Pico or XIAO RP2040 has a drive instead, after holding BOOT while plugging it in">
+                        <ui:FASettingsExpander.Footer>
+                            <ComboBox Width="170" IsEditable="True" ItemsSource="{Binding Targets}" Text="{Binding Target, Mode=TwoWay}" DropDownOpened="OnTargetsOpened" />
+                        </ui:FASettingsExpander.Footer>
+                    </ui:FASettingsExpander>
+                    <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Grid}" Header="Layout"
+                                           Description="Decides which values the display asks for">
+                        <ui:FASettingsExpander.Footer>
+                            <ComboBox Width="280" ItemsSource="{Binding Options.Layouts}" SelectedItem="{Binding Layout}"
+                                      DisplayMemberBinding="{Binding Name, DataType={x:Type models:FirmwareOption}}" />
+                        </ui:FASettingsExpander.Footer>
+                    </ui:FASettingsExpander>
+                    <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Code}" IsVisible="{Binding IsOwnLayout}">
+                        <ui:FASettingsExpander.Header>
+                            <StackPanel>
+                                <TextBlock Text="File with my layout" Classes="body" />
+                                <TextBlock Classes="caption" TextWrapping="Wrap"
+                                           Text="{Binding LayoutFile, TargetNullValue='C++ code. The example is a list of values to change, and explains itself'}" />
+                                <HyperlinkButton Classes="caption" Content="How to draw everything yourself"
+                                                 NavigateUri="https://github.com/vinodmishra/wee-hardware-stat-monitor/blob/main/firmware/README.md#draw-it-yourself" />
+                            </StackPanel>
+                        </ui:FASettingsExpander.Header>
+                        <ui:FASettingsExpander.Footer>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button Content="Save an example…" Click="OnSaveExample" />
+                                <Button Content="Choose…" Click="OnChooseLayout" />
+                            </StackPanel>
+                        </ui:FASettingsExpander.Footer>
+                    </ui:FASettingsExpander>
+
+                    <ItemsControl ItemsSource="{Binding Sections}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="local:FirmwareSection">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" Classes="sectionTitle" />
+                                    <ItemsControl ItemsSource="{Binding Settings}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="local:FirmwareSettingViewModel">
+                                                <ui:FASettingsExpander Classes="setting" Header="{Binding Setting.Name}" Description="{Binding Setting.Hint}"
+                                                                       Footer="{Binding}" FooterTemplate="{StaticResource SettingTemplates}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <ui:FASettingsExpander Header="Details of the last time" Margin="0,18,0,0">
+                    <ui:FASettingsExpanderItem>
+                        <TextBox x:Name="ToolOutput" Text="{Binding ToolOutput, Mode=OneWay}" TextChanged="OnToolOutputChanged" IsReadOnly="True" AcceptsReturn="True"
+                                 MinHeight="80" MaxHeight="260" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+                    </ui:FASettingsExpanderItem>
+                </ui:FASettingsExpander>
+                <Button Margin="0,12,0,0" Click="OnRemoveTools" IsEnabled="{Binding CanRemoveTools}"
+                        ToolTip.Tip="Frees a few GB. They are downloaded again when they are needed.">
+                    <local:IconLabel Symbol="Delete" Text="Delete the downloaded compilers" />
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

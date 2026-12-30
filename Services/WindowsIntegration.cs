@@ -20,6 +20,7 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.Versioning;
 using System.Security.Principal;
 using System.Text;
 using System.Xml.Linq;
@@ -27,26 +28,11 @@ using Microsoft.Win32;
 
 namespace WeeHardwareStatMonitor.Services;
 
-public enum AutostartMode
-{
-    Off,
-    Normal,
-    Administrator
-}
-
 /// <summary>Starting with Windows and administrator rights.</summary>
+[SupportedOSPlatform("windows")]
 public static class WindowsIntegration
 {
-    /// <summary>Starts the app without showing its window.</summary>
-    public const string TrayArgument = "--tray";
-
-    /// <summary>Followed by the id of the process to wait for before starting.</summary>
-    public const string WaitForArgument = "--wait-for";
-
-    /// <summary>Opens the setup.</summary>
-    public const string SetupArgument = "--setup";
-
-    private const string AppName = "WeeHardwareStatMonitor";
+    private const string AppName = SystemIntegration.AppName;
     private const string RunKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
     private const int ErrorCancelled = 1223;
 
@@ -94,7 +80,7 @@ public static class WindowsIntegration
 
         using var key = Registry.CurrentUser.CreateSubKey(RunKey);
         if (mode == AutostartMode.Normal)
-            key.SetValue(AppName, $"\"{Environment.ProcessPath}\" {TrayArgument}");
+            key.SetValue(AppName, $"\"{Environment.ProcessPath}\" {SystemIntegration.TrayArgument}");
         else
             key.DeleteValue(AppName, false);
         return true;
@@ -108,7 +94,7 @@ public static class WindowsIntegration
         try
         {
             using var process = Process.Start(
-                new ProcessStartInfo(Environment.ProcessPath, $"{WaitForArgument} {Environment.ProcessId} {arguments}")
+                new ProcessStartInfo(Environment.ProcessPath, $"{SystemIntegration.WaitForArgument} {Environment.ProcessId} {arguments}")
                 {
                     UseShellExecute = true,
                     Verb = "runas"
@@ -149,7 +135,7 @@ public static class WindowsIntegration
                 new XElement(
                     ns + "Exec",
                     new XElement(ns + "Command", executable),
-                    new XElement(ns + "Arguments", TrayArgument)))).ToString();
+                    new XElement(ns + "Arguments", SystemIntegration.TrayArgument)))).ToString();
     }
 
     /// <returns>Whether the program ran and reported success.</returns>

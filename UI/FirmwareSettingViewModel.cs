@@ -18,8 +18,8 @@
 
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using WeeHardwareStatMonitor.Models;
 using WeeHardwareStatMonitor.Services;
@@ -29,7 +29,7 @@ namespace WeeHardwareStatMonitor.UI;
 /// <param name="Value">What goes into the firmware.</param>
 /// <param name="Name">What to call it.</param>
 /// <param name="Color">What it looks like, if it's a colour.</param>
-public sealed record FirmwareChoice(string Value, string Name, Brush Color);
+public sealed record FirmwareChoice(string Value, string Name, IBrush Color);
 
 public sealed record FirmwareSection(string Name, IReadOnlyList<FirmwareSettingViewModel> Settings);
 
@@ -46,7 +46,7 @@ public sealed partial class FirmwareSettingViewModel : ObservableObject
 
     /// <summary>What the display will draw, or null.</summary>
     [ObservableProperty]
-    private BitmapSource _preview;
+    private Bitmap _preview;
 
     /// <summary>Why the picture can't be used, or null.</summary>
     [ObservableProperty]
@@ -58,7 +58,7 @@ public sealed partial class FirmwareSettingViewModel : ObservableObject
         DefaultValue = _value = defaultValue;
         Choices = setting.Type switch
         {
-            FirmwareSetting.Color => [.. colors.Select(c => new FirmwareChoice(c.Key, c.Key, new BrushConverter().ConvertFromString(c.Value) as Brush))],
+            FirmwareSetting.Color => [.. colors.Select(c => new FirmwareChoice(c.Key, c.Key, Brush.Parse(c.Value)))],
             FirmwareSetting.Picture => [.. NamedChoices(), new FirmwareChoice(FirmwareSetting.OwnPicture, "My own", null)],
             FirmwareSetting.Choice => [.. NamedChoices()],
             _ => null

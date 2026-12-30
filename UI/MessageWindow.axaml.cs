@@ -16,23 +16,19 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
-using System.Diagnostics;
-using System.IO;
-using System.Windows;
-using System.Windows.Controls;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace WeeHardwareStatMonitor.UI;
 
-public partial class OptionsPage : UserControl
+/// <summary>Tells something when there is no other window to do that.</summary>
+public sealed partial class MessageWindow : Window
 {
-    public OptionsPage() => InitializeComponent();
-
-    private void OnOpenSetup(object sender, RoutedEventArgs e) => ((MainWindow)Window.GetWindow(this))!.OpenSetup(true);
-
-    private void OnOpenSettingsFolder(object sender, RoutedEventArgs e)
+    public MessageWindow(string message)
     {
-        var folder = ((MainViewModel)DataContext).SettingsFolder;
-        Directory.CreateDirectory(folder);
-        Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose();
+        InitializeComponent();
+        Message.Text = message;
     }
+
+    private void OnOk(object sender, RoutedEventArgs e) => Close();
 }

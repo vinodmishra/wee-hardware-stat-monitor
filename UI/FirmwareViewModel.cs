@@ -60,7 +60,7 @@ public sealed partial class FirmwareViewModel : ObservableObject
     [ObservableProperty]
     private string _layoutFile;
 
-    /// <summary>The COM port of the display, or the drive it has while it waits for a new firmware.</summary>
+    /// <summary>The port of the display, or the drive it has while it waits for a new firmware.</summary>
     [ObservableProperty]
     private string _target;
 
@@ -132,12 +132,14 @@ public sealed partial class FirmwareViewModel : ObservableObject
 
     public void ListTargets()
     {
-        // Clearing the list would also clear the one that is selected
+        // The box empties itself when what is in it leaves the list, but it may only be unplugged for now
+        var target = Target;
         var targets = FirmwareFlasher.FindTargets();
         foreach (var gone in Targets.Except(targets).ToList())
             Targets.Remove(gone);
         foreach (var added in targets.Except(Targets).ToList())
             Targets.Add(added);
+        Target = target;
     }
 
     /// <returns>The port that the display has now, or null if it wasn't flashed or the port isn't known.</returns>
@@ -148,7 +150,7 @@ public sealed partial class FirmwareViewModel : ObservableObject
 
         Success = null;
         var settings = CreateSettings();
-        Problem = settings.Validate(Options) ?? (string.IsNullOrWhiteSpace(Target) ? "Choose the COM port of the display." : null);
+        Problem = settings.Validate(Options) ?? (string.IsNullOrWhiteSpace(Target) ? "Choose the port of the display." : null);
         if (Problem != null)
             return null;
 

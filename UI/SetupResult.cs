@@ -16,8 +16,13 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
-using System.Windows;
+using System.Collections.Generic;
+using WeeHardwareStatMonitor.Models;
+using WeeHardwareStatMonitor.Services;
 
 namespace WeeHardwareStatMonitor.UI;
 
-public partial class App : Application;
+/// <summary>What was chosen in the setup.</summary>
+/// <param name="Display">The display that was found, or null.</param>
+/// <param name="Stats">The sensors that were found for it.</param>
+public sealed record SetupResult(DisplayInfo Display, IReadOnlyList<StatSettings> Stats, string Port, bool StartWithSystem, bool RunAsAdministrator);

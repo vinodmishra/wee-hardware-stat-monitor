@@ -19,7 +19,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
+using System.Runtime.Versioning;
 using LibreHardwareMonitor.Hardware;
+using LibreHardwareMonitor.PawnIo;
 using WeeHardwareStatMonitor.Models;
 
 namespace WeeHardwareStatMonitor.Sources;
@@ -27,7 +30,9 @@ namespace WeeHardwareStatMonitor.Sources;
 /// <summary>
 /// Reads the hardware directly with LibreHardwareMonitor. Hardware is only opened once a sensor on it is asked for, and
 /// only the device that has the sensor is polled, to stay out of the way of other monitoring tools.
+/// Its library isn't there on Linux, so nothing outside of this class can use that.
 /// </summary>
+[SupportedOSPlatform("windows")]
 public sealed class LibreHardwareMonitorSource : ISensorSource
 {
     private sealed record HardwareGroup(string[] IdPrefixes, Action<Computer> Enable);
@@ -49,6 +54,14 @@ public sealed class LibreHardwareMonitorSource : ISensorSource
     private readonly HashSet<HardwareGroup> _openGroups = [];
     private readonly HashSet<string> _updatedThisCycle = [];
     private Computer _computer;
+
+    /// <summary>Whether there is a driver for the sensors of the CPU.</summary>
+    public static bool IsDriverInstalled
+    {
+        // Otherwise it can end up in a method that Linux uses too
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        get => PawnIo.IsInstalled;
+    }
 
     /// <summary>See <see cref="OutputSettings.EnableMotherboardSensors" />.</summary>
     public bool AllowMotherboard { get; set; }

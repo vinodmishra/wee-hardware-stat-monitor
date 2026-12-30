@@ -19,10 +19,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
-using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+using SkiaSharp;
 
 namespace WeeHardwareStatMonitor.Services;
 
@@ -48,11 +51,11 @@ public sealed class MonoPicture
         try
         {
             using var stream = File.OpenRead(file);
-            var source = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames[0];
-            var scale = Math.Min(1, Math.Min((double)maxWidth / source.PixelWidth, (double)maxHeight / source.PixelHeight));
-            return Convert(source, Math.Max(1, (int)Math.Round(source.PixelWidth * scale)), Math.Max(1, (int)Math.Round(source.PixelHeight * scale)));
+            using var source = SKBitmap.Decode(stream) ?? throw new ArgumentException("It isn't a picture, or its format isn't supported.");
+            var scale = Math.Min(1, Math.Min((double)maxWidth / source.Width, (double)maxHeight / source.Height));
+            return Convert(source, Math.Max(1, (int)Math.Round(source.Width * scale)), Math.Max(1, (int)Math.Round(source.Height * scale)));
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or FileFormatException or ArgumentException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
         {
             throw new FirmwareException($"{Path.GetFileName(file)} can't be used as a picture. {ex.Message}");
         }
@@ -81,7 +84,7 @@ public sealed class MonoPicture
     }
 
     /// <summary>Shows what the display will draw.</summary>
-    public BitmapSource ToBitmap(Color color)
+    public Bitmap ToBitmap(Color color)
     {
         var pixels = new byte[4 * _pixels.Length];
         for (var i = 0; i < _pixels.Length; i++)
@@ -91,21 +94,29 @@ public sealed class MonoPicture
             pixels[4 * i + 3] = 255;
         }
 
-        var bitmap = BitmapSource.Create(Width, Height, 96, 96, PixelFormats.Bgra32, null, pixels, 4 * Width);
-        bitmap.Freeze();
-        return bitmap;
+        var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+        try
+        {
+            return new Bitmap(PixelFormat.Bgra8888, AlphaFormat.Opaque, handle.AddrOfPinnedObject(), new PixelSize(Width, Height), new Vector(96, 96), 4 * Width);
+        }
+        finally
+        {
+            handle.Free();
+        }
     }
 
-    private static MonoPicture Convert(BitmapSource source, int width, int height)
+    private static MonoPicture Convert(SKBitmap source, int width, int height)
     {
-        var visual = new DrawingVisual();
-        RenderOptions.SetBitmapScalingMode(visual, BitmapScalingMode.HighQuality);
-        using (var context = visual.RenderOpen())
-            context.DrawImage(source, new Rect(0, 0, width, height));
-        var scaled = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-        scaled.Render(visual);
-        var bytes = new byte[4 * width * height];
-        scaled.CopyPixels(bytes, 4 * width, 0);
+        // Without mipmaps the edges get rough when a big picture gets a lot smaller
+        using var scaled = new SKBitmap(new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        using (var canvas = new SKCanvas(scaled))
+        using (var image = SKImage.FromBitmap(source))
+        {
+            canvas.Clear(SKColors.Transparent);
+            canvas.DrawImage(image, new SKRect(0, 0, width, height), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
+        }
+
+        var bytes = scaled.Bytes;
 
         // From 0 to 1, and the colours are already multiplied by how opaque they are
         double Opacity(int i) => bytes[4 * i + 3] / 255.0;

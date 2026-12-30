@@ -51,9 +51,12 @@ public static class SourceNames
     public const string Argus = "argus";
     public const string LibreHardwareMonitor = "lhm";
     public const string HWiNFO = "hwinfo";
+    public const string LmSensors = "lmsensors";
+    public const string Nvidia = "nvidia";
     public const string System = "system";
 
-    public static readonly IReadOnlyList<string> All = [Argus, LibreHardwareMonitor, HWiNFO, System];
+    /// <summary>Those of Windows and Linux, so the settings of one can be loaded on the other.</summary>
+    public static readonly IReadOnlyList<string> All = [Argus, LibreHardwareMonitor, HWiNFO, LmSensors, Nvidia, System];
 }
 
 public class SensorSourceException(string message, Exception innerException = null)

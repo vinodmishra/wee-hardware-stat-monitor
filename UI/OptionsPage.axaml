@@ -1,0 +1,64 @@
+<UserControl x:Class="WeeHardwareStatMonitor.UI.OptionsPage"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
+             xmlns:local="using:WeeHardwareStatMonitor.UI"
+             xmlns:services="using:WeeHardwareStatMonitor.Services"
+             x:DataType="local:MainViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="28,8,28,20">
+            <TextBlock Text="Options" Classes="pageTitle" Margin="0,0,0,12" />
+
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Power}" Header="{x:Static services:SystemIntegration.AutostartName}">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding StartWithSystem}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Shield}" Header="Run as administrator"
+                                   IsVisible="{x:Static services:SystemIntegration.IsWindows}"
+                                   Description="Only needed for the CPU, drive and RAM temperatures of LibreHardwareMonitor. Used from the next start on.">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding RunAsAdministrator}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="Output" Classes="sectionTitle" />
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Braces}"
+                                   Header="Use my own output format" Description="Otherwise the display gets what it asks for">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding CustomOutput}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <StackPanel Margin="0,4,0,0" IsVisible="{Binding CustomOutput}">
+                <TextBox Text="{Binding CustomOutputFormat}" TextWrapping="Wrap" MinHeight="72" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="12" />
+                <TextBlock Margin="2,6,0,0" Classes="caption" TextWrapping="Wrap"
+                           Text="{}Put the names of stats in braces, as in CPU {CT}c {CL}%. A stat without a value becomes 0." />
+            </StackPanel>
+
+            <TextBlock Text="Sensors" Classes="sectionTitle" IsVisible="{x:Static services:SystemIntegration.IsWindows}" />
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=DeveloperBoard}"
+                                   Header="Let LibreHardwareMonitor read the motherboard" IsVisible="{x:Static services:SystemIntegration.IsWindows}"
+                                   Description="Not recommended on Gigabyte boards: polling their ITE chips can make the sensors stop responding. Use Argus Monitor for fans and board temperatures instead.">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding EnableMotherboardSensors}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Database}"
+                                   Header="HWiNFO registry key" IsVisible="{x:Static services:SystemIntegration.IsWindows}" Description="Where HWiNFO reports to its gadget">
+                <ui:FASettingsExpander.Footer>
+                    <TextBox Width="260" Text="{Binding HwinfoRegistryKey}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,18,0,0">
+                <Button Click="OnOpenSetup" ToolTip.Tip="Looks for the display and its sensors again. Nothing is saved until you choose to.">
+                    <local:IconLabel Symbol="Wand" Text="Run the setup again" />
+                </Button>
+                <Button Click="OnOpenSettingsFolder">
+                    <local:IconLabel Symbol="FolderOpen" Text="Open settings folder" />
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

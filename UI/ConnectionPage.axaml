@@ -1,0 +1,61 @@
+<UserControl x:Class="WeeHardwareStatMonitor.UI.ConnectionPage"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             xmlns:markup="using:FluentIcons.Avalonia.Fluent.Markup"
+             xmlns:local="using:WeeHardwareStatMonitor.UI"
+             xmlns:services="using:WeeHardwareStatMonitor.Services"
+             x:DataType="local:MainViewModel">
+    <ScrollViewer>
+        <StackPanel Margin="28,8,28,20">
+            <TextBlock Text="Connection" Classes="pageTitle" Margin="0,0,0,12" />
+
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=UsbPlug}"
+                                   Header="{x:Static services:SystemIntegration.PortName}" Description="Where the display is connected">
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox Width="170" IsEditable="True" ItemsSource="{Binding Ports}" Text="{Binding Port, Mode=TwoWay}" DropDownOpened="OnPortsOpened" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=TopSpeed}"
+                                   Header="Baud rate" Description="Only matters if the display can't tell what it needs">
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox Width="170" IsEditable="True" ItemsSource="{Binding BaudRates}" Text="{Binding BaudRate, Mode=TwoWay}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" IconSource="{markup:SymbolIconSource Symbol=Timer}"
+                                   Header="Send every" Description="In milliseconds">
+                <ui:FASettingsExpander.Footer>
+                    <ui:FANumberBox Width="170" Minimum="250" Maximum="3600000" SmallChange="250" LargeChange="1000" SimpleNumberFormat="F0"
+                                    SpinButtonPlacementMode="Inline" Value="{Binding Interval, Mode=TwoWay}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+
+            <TextBlock Text="Advanced" Classes="sectionTitle" />
+            <ui:FASettingsExpander Classes="setting" Header="Data bits">
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox Width="170" ItemsSource="{Binding DataBitChoices}" SelectedItem="{Binding DataBits}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" Header="Parity">
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox Width="170" ItemsSource="{Binding ParityChoices}" SelectedItem="{Binding Parity}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" Header="Stop bits">
+                <ui:FASettingsExpander.Footer>
+                    <ComboBox Width="170" ItemsSource="{Binding StopBitChoices}" SelectedItem="{Binding StopBits}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" Header="DTR" Description="Many boards restart when the port is opened with this on">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding DtrEnable}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+            <ui:FASettingsExpander Classes="setting" Header="RTS">
+                <ui:FASettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding RtsEnable}" />
+                </ui:FASettingsExpander.Footer>
+            </ui:FASettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

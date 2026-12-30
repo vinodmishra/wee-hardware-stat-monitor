@@ -20,10 +20,12 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Threading;
-using System.Windows;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using WeeHardwareStatMonitor.Services;
 using WeeHardwareStatMonitor.UI;
+using TrayIcon = WeeHardwareStatMonitor.UI.TrayIcon;
 
 namespace WeeHardwareStatMonitor;
 
@@ -31,76 +33,95 @@ internal static class Program
 {
     public const string Title = "Wee Hardware Stat Monitor";
 
+    /// <summary>The preview in the IDE looks for this by its name.</summary>
+    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace();
+
     [STAThread]
     private static void Main(string[] args)
     {
         WaitForPreviousInstance(args);
 
-        EventWaitHandle showWindow;
-        bool isFirstInstance;
+        var folder = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create),
+            SystemIntegration.AppName);
+        Directory.CreateDirectory(folder);
+
+        SingleInstance instance;
         try
         {
-            showWindow = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\WeeHardwareStatMonitor", out isFirstInstance);
+            instance = new SingleInstance(folder);
+            if (!instance.IsFirst)
+                instance.ShowFirst();
         }
         catch (UnauthorizedAccessException)
         {
             // It runs as administrator, so this one isn't allowed to talk to it
-            MessageBox.Show("Already running. Look for the icon next to the clock.", Title, MessageBoxButton.OK, MessageBoxImage.Information);
+            ShowMessage("Already running. Look for the icon next to the clock.", args);
+            return;
+        }
+        catch (TimeoutException)
+        {
+            ShowMessage("Already running, but it doesn't answer.", args);
             return;
         }
 
-        using (showWindow)
+        using (instance)
         {
-            if (!isFirstInstance)
-            {
-                showWindow.Set();
-                return;
-            }
-
-            Run(showWindow, args);
+            if (instance.IsFirst)
+                Run(instance, folder, args);
         }
     }
 
-    private static void Run(EventWaitHandle showWindow, string[] args)
+    private static void ShowMessage(string text, string[] args)
     {
-        var folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.Create),
-            "WeeHardwareStatMonitor");
-        Directory.CreateDirectory(folder);
+        var lifetime = CreateLifetime(args);
+        var message = new MessageWindow(text);
+        message.Closed += (_, _) => lifetime.Shutdown();
+        message.Show();
+        lifetime.Start(args);
+    }
 
+    private static void Run(SingleInstance instance, string folder, string[] args)
+    {
         var log = new AppLog(Path.Combine(folder, "log.txt"));
         AppDomain.CurrentDomain.UnhandledException += (_, e) => log.Write($"Crashed: {e.ExceptionObject}");
 
         var store = new SettingsStore(Path.Combine(folder, "settings.json"));
         var settings = store.Load(out var warning);
         if (warning != null)
-        {
             log.Write(warning);
-            MessageBox.Show(warning, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
 
         // Goes on without the rights if the user doesn't give them, as most sensors work anyway
-        if (settings.RunAsAdministrator && !WindowsIntegration.IsAdministrator &&
-            WindowsIntegration.StartAsAdministrator(string.Join(' ', args.Where(a => a is WindowsIntegration.TrayArgument or WindowsIntegration.SetupArgument))))
+        if (settings.RunAsAdministrator && SystemIntegration.CanBecomeAdministrator &&
+            SystemIntegration.StartAsAdministrator(string.Join(' ', args.Where(a => a is SystemIntegration.TrayArgument or SystemIntegration.SetupArgument))))
             return;
 
+        var lifetime = CreateLifetime(args);
         using var engine = new MonitorEngine(settings, log, new SerialPortService());
-        var app = new App();
-        app.InitializeComponent();
         var firmware = new FirmwareViewModel(engine, folder, log, new ArduinoTools(ArduinoTools.DefaultRoot));
-        using var trayIcon = new TrayIcon(app, engine, store, firmware, showWindow);
-        if (args.Contains(WindowsIntegration.SetupArgument))
+        using var trayIcon = new TrayIcon(lifetime, engine, store, firmware, instance.ShowWindow);
+        if (args.Contains(SystemIntegration.SetupArgument))
             trayIcon.ShowSetup();
-        else if (!args.Contains(WindowsIntegration.TrayArgument))
+        else if (!args.Contains(SystemIntegration.TrayArgument))
             trayIcon.ShowWindow();
+        if (warning != null)
+            new MessageWindow(warning).Show();
 
         engine.Start();
-        app.Run();
+        lifetime.Start(args);
+    }
+
+    private static ClassicDesktopStyleApplicationLifetime CreateLifetime(string[] args)
+    {
+        // The app goes on without a window until it is closed from the icon next to the clock
+        var lifetime = new ClassicDesktopStyleApplicationLifetime { Args = args, ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        BuildAvaloniaApp().SetupWithLifetime(lifetime);
+        return lifetime;
     }
 
     private static void WaitForPreviousInstance(string[] args)
     {
-        var index = Array.IndexOf(args, WindowsIntegration.WaitForArgument);
+        var index = Array.IndexOf(args, SystemIntegration.WaitForArgument);
         if (index < 0 || index + 1 >= args.Length || !int.TryParse(args[index + 1], out var processId))
             return;
 

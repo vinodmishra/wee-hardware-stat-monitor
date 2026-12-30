@@ -16,14 +16,23 @@
 // along with this program; If not, see <http://www.gnu.org/licenses/>.
 #endregion
 
-using System;
-using System.Windows.Controls;
+using System.Diagnostics;
+using System.IO;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace WeeHardwareStatMonitor.UI;
 
-public partial class ConnectionPage : UserControl
+public sealed partial class OptionsPage : UserControl
 {
-    public ConnectionPage() => InitializeComponent();
+    public OptionsPage() => InitializeComponent();
 
-    private void OnPortsOpened(object sender, EventArgs e) => ((MainViewModel)DataContext).ListPorts();
+    private void OnOpenSetup(object sender, RoutedEventArgs e) => ((MainWindow)TopLevel.GetTopLevel(this))!.OpenSetup(true);
+
+    private void OnOpenSettingsFolder(object sender, RoutedEventArgs e)
+    {
+        var folder = ((MainViewModel)DataContext).SettingsFolder;
+        Directory.CreateDirectory(folder);
+        Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose();
+    }
 }

@@ -20,12 +20,14 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Runtime.Versioning;
 using Microsoft.Win32;
 using WeeHardwareStatMonitor.Models;
 
 namespace WeeHardwareStatMonitor.Sources;
 
 /// <summary>Reads what HWiNFO reports to its gadget in the registry. Ids look like <c>sensor name|reading name</c>.</summary>
+[SupportedOSPlatform("windows")]
 public sealed class HWiNFOSensorSource : SnapshotSensorSource
 {
     private const string LabelPrefix = "Label";

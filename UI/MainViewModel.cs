@@ -79,7 +79,7 @@ public sealed partial class MainViewModel : ObservableObject
     private string _hwinfoRegistryKey;
 
     [ObservableProperty]
-    private bool _startWithWindows;
+    private bool _startWithSystem;
 
     [ObservableProperty]
     private bool _runAsAdministrator;
@@ -150,7 +150,7 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>False if the display decides what is in the list.</summary>
     public bool CanEditList => Display == null;
 
-    public bool IsNotAdministrator { get; } = !WindowsIntegration.IsAdministrator;
+    public bool CanBecomeAdministrator { get; } = SystemIntegration.CanBecomeAdministrator;
 
     public ObservableCollection<StatViewModel> Stats { get; } = [];
     public ObservableCollection<string> Ports { get; } = [];
@@ -190,12 +190,14 @@ public sealed partial class MainViewModel : ObservableObject
 
     public void ListPorts()
     {
-        // Clearing the list would also clear the port that is selected
+        // The box empties itself when what is in it leaves the list, but the port may only be unplugged for now
+        var port = Port;
         var ports = SerialPort.GetPortNames().Distinct().Order().ToList();
         foreach (var gone in Ports.Except(ports).ToList())
             Ports.Remove(gone);
         foreach (var added in ports.Except(Ports).ToList())
             Ports.Add(added);
+        Port = port;
     }
 
     public void AddStat(StatSettings stat)
@@ -242,7 +244,11 @@ public sealed partial class MainViewModel : ObservableObject
 
         // Without a display both lists are the same
         (_stats[index], _stats[target]) = (_stats[target], _stats[index]);
+
+        // The list on the screen lets go of a row that moves
+        var stat = SelectedStat;
         Stats.Move(index, target);
+        SelectedStat = stat;
     }
 
     /// <summary>Uses what was chosen in the setup. Only saves it the first time, to not overwrite anything without asking.</summary>
@@ -251,7 +257,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void ApplySetup(SetupResult result, bool replace)
     {
         Port = result.Port;
-        StartWithWindows = result.StartWithWindows;
+        StartWithSystem = result.StartWithSystem;
         RunAsAdministrator = result.RunAsAdministrator;
 
         foreach (var stat in result.Stats.Where(s => replace || _stats.All(other => other.Name != s.Name)))
@@ -267,7 +273,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         _isLoading = true;
         _saved = _engine.Settings;
-        _savedAutostart = WindowsIntegration.GetAutostart();
+        _savedAutostart = SystemIntegration.GetAutostart();
 
         var serial = _saved.SerialPortSettings;
         ListPorts();
@@ -285,7 +291,7 @@ public sealed partial class MainViewModel : ObservableObject
         CustomOutput = output.CustomOutput;
         CustomOutputFormat = output.CustomOutputFormat;
         HwinfoRegistryKey = output.HWiNFORegistryKey;
-        StartWithWindows = _savedAutostart != AutostartMode.Off;
+        StartWithSystem = _savedAutostart != AutostartMode.Off;
         RunAsAdministrator = _saved.RunAsAdministrator;
 
         _stats = [.. output.Stats];
@@ -318,10 +324,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         _engine.Apply(settings);
-        var isAutostartSaved = Autostart == _savedAutostart || WindowsIntegration.SetAutostart(Autostart);
+        var isAutostartSaved = Autostart == _savedAutostart || SystemIntegration.SetAutostart(Autostart);
         Load();
         if (!isAutostartSaved)
-            SaveProblem = "Starting with Windows was not changed, because that needs administrator rights. Everything else was saved.";
+            SaveProblem = SystemIntegration.IsWindows
+                ? "Starting with Windows was not changed, because that needs administrator rights. Everything else was saved."
+                : "Starting when you log in was not changed, because the folder autostart in ~/.config can't be written to. Everything else was saved.";
         return true;
     }
 
@@ -333,7 +341,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     private AutostartMode Autostart =>
-        !StartWithWindows ? AutostartMode.Off : RunAsAdministrator ? AutostartMode.Administrator : AutostartMode.Normal;
+        !StartWithSystem ? AutostartMode.Off : RunAsAdministrator && SystemIntegration.IsWindows ? AutostartMode.Administrator : AutostartMode.Normal;
 
     private void UpdateIsDirty()
     {
