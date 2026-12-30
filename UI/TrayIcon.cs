@@ -39,19 +39,23 @@ public sealed class TrayIcon : IDisposable
     private readonly Application _app;
     private readonly MonitorEngine _engine;
     private readonly SettingsStore _store;
+    private readonly FirmwareViewModel _firmware;
     private readonly RegisteredWaitHandle _showWindowRegistration;
     private readonly Icon _icon;
     private readonly Forms.NotifyIcon _notifyIcon;
     private MonitorUpdate _lastUpdate;
     private MainWindow _window;
 
-    public TrayIcon(Application app, MonitorEngine engine, SettingsStore store, WaitHandle showWindow)
+    public TrayIcon(Application app, MonitorEngine engine, SettingsStore store, FirmwareViewModel firmware, WaitHandle showWindow)
     {
         _app = app;
         _engine = engine;
         _store = store;
+        _firmware = firmware;
 
-        _icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
+        // Its small pictures are drawn separately, so they shouldn't be made from a bigger one
+        using (var stream = Application.GetResourceStream(new Uri("/WeeHardwareStatMonitor;component/WeeHardwareStatMonitor.ico", UriKind.Relative)).Stream)
+            _icon = new Icon(stream, Forms.SystemInformation.SmallIconSize);
         _notifyIcon = new Forms.NotifyIcon { Icon = _icon, Text = Program.Title, Visible = true };
         _notifyIcon.MouseClick += (_, e) =>
         {
@@ -81,7 +85,7 @@ public sealed class TrayIcon : IDisposable
             // The theme may have changed while there was no window to notice it
             ApplicationThemeManager.ApplySystemTheme(true);
 
-            _window = new MainWindow(new MainViewModel(_engine, _store), RestartAsAdministrator);
+            _window = new MainWindow(new MainViewModel(_engine, _store, _firmware), RestartAsAdministrator);
             _window.Closed += (_, _) => _window = null;
             if (_lastUpdate != null)
                 _window.ViewModel.Show(_lastUpdate);
@@ -157,8 +161,19 @@ public sealed class TrayIcon : IDisposable
             _app.Shutdown();
     }
 
-    /// <returns>False if the user wants to go back to unsaved changes.</returns>
-    private async Task<bool> CloseWindowAsync() => _window == null || await _window.TryCloseAsync();
+    /// <returns>False if the user wants to go back to unsaved changes, or the display is being flashed.</returns>
+    private async Task<bool> CloseWindowAsync()
+    {
+        if (_firmware.IsBusy)
+        {
+            // Closing now would leave it half done
+            ShowWindow();
+            _window.ShowFirmware();
+            return false;
+        }
+
+        return _window == null || await _window.TryCloseAsync();
+    }
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

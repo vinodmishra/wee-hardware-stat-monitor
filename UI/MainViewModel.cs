@@ -127,10 +127,11 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _output = "";
 
-    public MainViewModel(MonitorEngine engine, SettingsStore store)
+    public MainViewModel(MonitorEngine engine, SettingsStore store, FirmwareViewModel firmware)
     {
         _engine = engine;
         _store = store;
+        Firmware = firmware;
         Stats.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasNoStats));
@@ -141,6 +142,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     public MonitorEngine Engine => _engine;
+    public FirmwareViewModel Firmware { get; }
     public string SettingsFolder => _store.Folder;
     public bool IsFirstStart => !_store.Exists;
     public bool HasNoStats => Stats.Count == 0;
@@ -166,7 +168,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsPaused = update.IsPaused;
         IsConnecting = !update.IsPaused && update.SerialProblem == null && update.State == DisplayState.Unknown;
         IsSending = !update.IsPaused && update.SerialProblem == null && !IsConnecting && update.Output != null;
-        Status = IsPaused ? $"Paused, {port} is free" : IsConnecting ? $"Connecting to {port}" : IsSending ? $"Sending to {port}" : "Not sending";
+        Status = Firmware.IsFlashing ? "Flashing" : IsPaused ? $"Paused, {port} is free" : IsConnecting ? $"Connecting to {port}" : IsSending ? $"Sending to {port}" : "Not sending";
         SerialProblem = update.SerialProblem;
         Output = update.Output ?? "";
         ShowDisplay(update.Display);

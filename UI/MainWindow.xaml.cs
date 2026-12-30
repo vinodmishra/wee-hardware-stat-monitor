@@ -83,6 +83,8 @@ public partial class MainWindow : FluentWindow
 
     public Task RestartAsAdministrator() => _restartAsAdministrator(false);
 
+    public void ShowFirmware() => Navigation.SelectedIndex = 2;
+
     /// <summary>Opens the setup as soon as this window is visible.</summary>
     /// <param name="replace">Whether to also change the stats that already have a sensor.</param>
     public void OpenSetup(bool replace) => Dispatcher.BeginInvoke(() => ShowSetupAsync(replace), DispatcherPriority.ApplicationIdle);
@@ -122,7 +124,7 @@ public partial class MainWindow : FluentWindow
 
     private void OnNavigate(object sender, SelectionChangedEventArgs e)
     {
-        UIElement[] pages = [Stats, Connection, Options];
+        UIElement[] pages = [Stats, Connection, Firmware, Options];
         for (var i = 0; i < pages.Length; i++)
             pages[i].Visibility = i == Navigation.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
     }

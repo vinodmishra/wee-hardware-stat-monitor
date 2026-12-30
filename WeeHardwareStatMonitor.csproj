@@ -21,5 +21,7 @@
 
   <ItemGroup>
     <Resource Include="WeeHardwareStatMonitor.ico" />
+    <!-- The app compiles it with the user's choices -->
+    <Content Include="firmware\**\*.h;firmware\**\*.cpp;firmware\firmware.ino;firmware\options.json;firmware\LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

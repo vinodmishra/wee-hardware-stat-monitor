@@ -8,14 +8,18 @@
 
 // Make your own with http://javl.github.io/image2cpp/ and add the result to Bitmaps.h
 struct Picture {
+  constexpr Picture(const uint8_t *bitmap, int16_t width, int16_t height, const uint8_t *yellowPart = nullptr, const uint8_t *whitePart = nullptr)
+      : bitmap(bitmap), width(width), height(height), yellowPart(yellowPart), whitePart(whitePart) {}
+
   const uint8_t *bitmap;
   int16_t width, height;
+  const uint8_t *yellowPart, *whitePart;  // As big as the bitmap and drawn over it
 };
 
 extern const Picture MemoryPicture;        // 100x40
 extern const Picture WaterCoolingPicture;  // 40x40
-extern const Picture CatPicture;           // 64x64
-extern const Picture LogoPicture;          // 150x118
+extern const Picture LogoPicture;          // 132x118
+extern const Picture SmallLogoPicture;     // 64x58
 extern const Picture NoPicture;            // For the start screen
 
 void drawPicture(const Picture &picture, int16_t x, int16_t y, uint16_t color = Color::White);

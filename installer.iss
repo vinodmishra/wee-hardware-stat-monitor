@@ -31,6 +31,8 @@ UninstallDisplayIcon={app}\{#Id}.exe
 OutputDir=bin\installer
 OutputBaseFilename={#Id}-{#Version}-setup
 Compression=lzma2/max
+; Deletes what the app downloaded for the user who uninstalls it
+UsedUserAreasWarning=no
 SolidCompression=yes
 
 [Files]
@@ -42,6 +44,11 @@ Name: "{autoprograms}\{#Name}"; Filename: "{app}\{#Id}.exe"
 
 [Run]
 Filename: "{app}\{#Id}.exe"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: postinstall nowait skipifsilent
+
+[UninstallDelete]
+; The compilers that the app downloaded, for this user and for when it runs as administrator
+Type: filesandordirs; Name: "{localappdata}\WeeStats"
+Type: filesandordirs; Name: "{app}\Arduino"
 
 [UninstallRun]
 ; The app may be running, and may start with Windows. The settings stay.

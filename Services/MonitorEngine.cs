@@ -56,6 +56,7 @@ public sealed class MonitorEngine : IDisposable
     private AppSettings _settings;
     private bool _isPaused;
     private bool _isSearching;
+    private bool _isPortBorrowed;
     private DisplayInfo _display;
     private HashSet<string> _knownProblems = [];
     private Task _loop;
@@ -135,6 +136,9 @@ public sealed class MonitorEngine : IDisposable
             {
                 lock (_lock)
                 {
+                    if (_isPortBorrowed)
+                        return new DisplaySearchResult(null, "The display is being flashed.");
+
                     _isSearching = true;
                     _link.Configure(_settings.SerialPortSettings with { Port = port });
                     _link.Retry();
@@ -167,6 +171,38 @@ public sealed class MonitorEngine : IDisposable
                     WakeUp();
                 }
             });
+
+    /// <summary>Tells why a port can't be used, or null if it can.</summary>
+    public string CheckPort(string port)
+    {
+        lock (_lock)
+        {
+            _link.Configure(_settings.SerialPortSettings with { Port = port });
+            var problem = _link.Connect(false);
+            _link.Close();
+            _link.Configure(_settings.SerialPortSettings);
+            return problem;
+        }
+    }
+
+    /// <summary>Leaves the port alone until <see cref="ReturnPort" />, to flash the display.</summary>
+    public void BorrowPort()
+    {
+        lock (_lock)
+        {
+            _isPortBorrowed = true;
+            _link.Close();
+        }
+
+        WakeUp();
+    }
+
+    public void ReturnPort()
+    {
+        lock (_lock)
+            _isPortBorrowed = false;
+        WakeUp();
+    }
 
     /// <summary>Reads a single stat, which doesn't have to be part of the settings.</summary>
     public Task<StatResult> PreviewAsync(StatSettings stat) =>
@@ -273,7 +309,7 @@ public sealed class MonitorEngine : IDisposable
     private MonitorUpdate Update()
     {
         var settings = _settings.OutputSettings;
-        var canSend = !_isPaused && !_isSearching;
+        var canSend = !_isPaused && !_isSearching && !_isPortBorrowed;
         var serialProblem = canSend ? _link.Connect(!settings.CustomOutput) : null;
 
         // Keeps what the display needs while it isn't connected, so that can still be changed

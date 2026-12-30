@@ -79,12 +79,12 @@
 #define SPLASH_SUBTITLE ""         // Small text below it
 #define SPLASH_FOOTER ""           // Another text, such as your website
 
-// The first one that fits the display: LogoPicture is big, CatPicture small, and NoPicture leaves it out.
+// The first one that fits the display. NoPicture leaves it out.
 // README.md tells how to add your own.
-#define SPLASH_PICTURES LogoPicture, CatPicture
+#define SPLASH_PICTURES LogoPicture, SmallLogoPicture
 
 // Color:: with White, LightGrey, Red, Orange, Yellow, Green, Cyan, Blue or Magenta
-#define SPLASH_PICTURE_COLOR Color::Yellow
+#define SPLASH_PICTURE_COLOR Color::Red
 #define SPLASH_COLOR Color::Red    // Of the frame and the footer
 
 // --------------------------- 5. The rest --------------------------

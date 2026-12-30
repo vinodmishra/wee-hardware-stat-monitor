@@ -87,7 +87,8 @@ internal static class Program
         using var engine = new MonitorEngine(settings, log, new SerialPortService());
         var app = new App();
         app.InitializeComponent();
-        using var trayIcon = new TrayIcon(app, engine, store, showWindow);
+        var firmware = new FirmwareViewModel(engine, folder, log, new ArduinoTools(ArduinoTools.DefaultRoot));
+        using var trayIcon = new TrayIcon(app, engine, store, firmware, showWindow);
         if (args.Contains(WindowsIntegration.SetupArgument))
             trayIcon.ShowSetup();
         else if (!args.Contains(WindowsIntegration.TrayArgument))

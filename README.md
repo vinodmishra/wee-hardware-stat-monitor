@@ -1,3 +1,5 @@
+<img src="logo.svg" width="128" alt="">
+
 # Wee Hardware Stat Monitor
 
 A tiny Windows tray app that reads PC sensors and sends them to a serial port, for example to an Arduino with a display.
@@ -13,10 +15,14 @@ The LibreHardwareMonitor library is licensed under Mozilla Public License 2.0. W
 1. Download the installer of the [latest release](https://github.com/vinodmishra/wee-hardware-stat-monitor/releases/latest) and run it. It isn't signed, so Windows may warn about it. *More info* and *Run anyway* start it.
 2. The first time, a short setup asks your display what it needs, asks you where the values should come from, and finds the sensors. Argus Monitor and HWiNFO are optional, as LibreHardwareMonitor is built in.
 
-The app lives next to the clock. Click its icon to open the window. *Pause* frees the COM port, for example to flash the display.
+The app lives next to the clock. Click its icon to open the window. *Pause* frees the COM port for other programs.
 
 ## Display
-Use the [firmware](firmware/README.md) in this repository, which works with many boards and displays and lets you make your own layout and start screen, or write your own firmware: [PROTOCOL.md](PROTOCOL.md) tells what it has to send and receive.
+The *Firmware* page makes the program for your display and puts it on the board. Choose your board, display, layout and start screen, and press *Flash*. Your own layout is a file with C++ code, and the page has an example to start from. A new board has no firmware yet, so close the setup, flash it, and run the setup again on the *Options* page.
+
+The first time it downloads arduino-cli and the compiler for your kind of board, which is about 140 MB for an ESP8266, 570 MB for an ESP32 and 870 MB for an ESP32-C3. It takes three to four times as much space on the disk, and the page can delete it again. An Arduino IDE isn't needed, and isn't affected if you have one.
+
+The [firmware](firmware/README.md) tells how to connect a display and how to make your own layout. You can also write your own firmware: [PROTOCOL.md](PROTOCOL.md) tells what it has to send and receive.
 
 A display with older firmware can't tell what it needs. Add its stats yourself, with the names it expects. It gets all of them as `Name1:Value1#Name2:Value2#|`, and a stat without a value as 0. The baud rate on the *Connection* page only matters for these displays.
 
@@ -50,6 +56,8 @@ Motherboard sensors are off by default. Polling the ITE (IT87xx) chips on Gigaby
 
 ## Files
 Settings and a small log are in `%AppData%\WeeHardwareStatMonitor`. They stay when you uninstall the app.
+
+The compilers are in `%LocalAppData%\WeeStats`, as some of them need a short path. While the app runs as administrator it has its own in its program folder, so other programs can't replace what runs with these rights. Uninstalling deletes both.
 
 ## Building
 Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), and [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7 or later for the installer:

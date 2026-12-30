@@ -6,12 +6,16 @@
 
 const Picture MemoryPicture = {Trident2_RAM_BMP, 100, 40};
 const Picture WaterCoolingPicture = {WaterCoolingBMP, 40, 40};
-const Picture CatPicture = {JustCatBMP, 64, 64};
-const Picture LogoPicture = {ST_LOGO, 150, 118};
+const Picture LogoPicture = {LogoBMP, 132, 118, LogoYellowBMP, LogoWhiteBMP};
+const Picture SmallLogoPicture = {SmallLogoBMP, 64, 58, SmallLogoYellowBMP, SmallLogoWhiteBMP};
 const Picture NoPicture = {nullptr, 0, 0};
 
 void drawPicture(const Picture &picture, int16_t x, int16_t y, uint16_t color) {
   gfx->drawBitmap(x, y, picture.bitmap, picture.width, picture.height, color);
+  if (picture.yellowPart)
+    gfx->drawBitmap(x, y, picture.yellowPart, picture.width, picture.height, Color::Yellow);
+  if (picture.whitePart)
+    gfx->drawBitmap(x, y, picture.whitePart, picture.width, picture.height, Color::White);
 }
 
 void ChipPicture::draw() {

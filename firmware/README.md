@@ -3,6 +3,8 @@
 Shows the temperatures, loads, clocks and fans of a PC on a small display. Works with many boards, colour LCDs and OLEDs. Choose a layout or make your own, and put your own name and picture on the start screen. It needs [the app](../README.md) on the PC, which asks the display what it wants to show.
 
 ## Installation
+The *Firmware* page of the app does all of this for you. By hand, with the Arduino IDE:
+
 1. Install the package of your board in the Arduino IDE, and *GFX Library for Arduino* 1.6.5 or later in its library manager.
 2. Open `firmware.ino`, and choose your board, display and layout in `Configuration_Settings.h`: one line of each list. Any display works with any board. The start screen is below them.
 3. Choose the board in the Arduino IDE too, see below.
@@ -63,21 +65,21 @@ It shows this until the PC sends something, whatever the layout is:
 #define SPLASH_TITLE "Living room PC"
 #define SPLASH_SUBTITLE "Ryzen 9 5900X"
 #define SPLASH_FOOTER "example.com"
-#define SPLASH_PICTURES LogoPicture, CatPicture
-#define SPLASH_PICTURE_COLOR Color::Yellow
+#define SPLASH_PICTURES LogoPicture, SmallLogoPicture
+#define SPLASH_PICTURE_COLOR Color::Red
 #define SPLASH_COLOR Color::Red
 ```
 
 It arranges itself on every display. The first picture that fits is used, and texts that don't fit are left out.
 
-For your own picture, convert it with [image2cpp](http://javl.github.io/image2cpp/) and add the result to `Bitmaps.h`. Then use its name, width and height:
+The app converts your own picture for you. By hand, convert it with [image2cpp](http://javl.github.io/image2cpp/) and add the result to `Bitmaps.h`. Then use its name, width and height:
 
 ```cpp
-#define SPLASH_PICTURES {MyBitmap, 120, 90}, CatPicture
+#define SPLASH_PICTURES {MyBitmap, 120, 90}, SmallLogoPicture
 ```
 
 ## Your own layout
-Choose `LAYOUT_MINE` and open `MyLayout.h`. It is a list of the values to show, one line for each:
+Choose `LAYOUT_MINE` and open `MyLayout.h`, or choose *My own* and *Save an example* in the app. It is a list of the values to show, one line for each:
 
 ```cpp
 static Tile tiles[] = {
@@ -149,7 +151,7 @@ static void drawIndicator(bool isOn) {
 | Part | What it does |
 | --- | --- |
 | `ChipPicture` | 82x82. A CPU with the AMD or Intel logo, or the NVIDIA, Radeon or Intel logo with `ChipPicture::Gpu`. The name of the CPU or GPU decides which |
-| `drawPicture` | `MemoryPicture` 100x40, `WaterCoolingPicture` 40x40, `CatPicture` 64x64, `LogoPicture` 150x118 |
+| `drawPicture` | `MemoryPicture` 100x40, `WaterCoolingPicture` 40x40, `LogoPicture` 132x118, `SmallLogoPicture` 64x58 |
 | `Pill` | 88x22. `showBoost` is for a clock. `show` can flash anything: `pill.show("Water", waterTemperature.number() > 45 ? "HOT" : "", Color::Red)` |
 
 For your own picture, add it to `Bitmaps.h` as for the start screen, and draw it with `drawPicture({MyBitmap, 64, 64}, x, y, Color::White)`.
@@ -161,7 +163,7 @@ For your own picture, add it to `Bitmaps.h` as for the start screen, and draw it
 - Display: `src/Displays.h`. The library supports many more controllers
 - Layout: a file in `src/layouts`, and `src/Layouts.h`
 
-Each of them also needs a line in `Configuration_Settings.h`.
+Each of them also needs a line in `Configuration_Settings.h`, and one in `options.json` for the *Firmware* page of the app. Another setting only needs these two.
 
 ## Licence
 GPL v2. Heavily based on [GnatStats OLED](https://github.com/koogar/Gnat-Stats) and PhatStats TFT PC Performance Monitor by Rupert Hirst & Colin Conway.
