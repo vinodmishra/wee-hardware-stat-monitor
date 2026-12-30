@@ -1,4 +1,4 @@
-; Makes the installer with Inno Setup 6.7 or later. README.md tells how.
+; Makes the installer with Inno Setup 6.7 or later. docs/DEVELOPMENT.md tells how.
 
 #define Name "Wee Hardware Stat Monitor"
 ; Also the name of the app's entries for starting with Windows
